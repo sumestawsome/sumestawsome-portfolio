@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import aboutProfile from '../assets/about-profile.png';
 import PageHeader from '../components/PageHeader';
+import { Badge, Button, Card, Heading, Text } from '@/components/ui';
 
 function UserIcon({ className = 'w-3.5 h-3.5' }) {
   return (
@@ -135,21 +136,21 @@ export default function About({ onNavigate }) {
 
   const timeline = [
     {
-      period: '2024 – Sekarang',
-      role: 'S1 Ilmu Komputer (Teknik Informatika) – UNDIKSHA',
+      period: '2024 - Sekarang',
+      role: 'S1 Ilmu Komputer (Teknik Informatika) : UNDIKSHA',
       badge: 'Kuliah & Organisasi',
       icon: GraduationCap,
       desc: 'Kuliah sambil aktif di kepanitiaan IT sebagai divisi Publikasi & Dokumentasi (INTEGER #6 & MISION #6).',
     },
     {
-      period: '2024 – 2025',
+      period: '2024 - 2025',
       role: 'Founder Gabutz.id (Layanan Desain Grafis & E-commerce)',
       badge: 'Inisiatif Mandiri',
       icon: Briefcase,
       desc: 'Merintis jasa desain visual mandiri untuk UMKM, toko Shopee, dan materi promosi lokal (resmi selesai per 2025).',
     },
     {
-      period: '2021 – 2024',
+      period: '2021 - 2024',
       role: 'SMA Negeri Bali Mandara (Multimedia SPACE)',
       badge: 'Awal Eksplorasi',
       icon: Calendar,
@@ -166,7 +167,7 @@ export default function About({ onNavigate }) {
 
   const certifications = [
     {
-      title: 'Google for Education – Gemini Certified Student',
+      title: 'Google for Education : Gemini Certified Student',
       issuer: 'Google for Education',
       type: 'Sertifikasi Global',
       date: '23 September 2026',
@@ -266,7 +267,6 @@ export default function About({ onNavigate }) {
   return (
     <div className="pt-6 md:pt-8 pb-14 md:pb-16 bg-slate-50 min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Page Header */}
         <PageHeader
           onNavigate={onNavigate}
           badgeText="TENTANG SAYA"
@@ -278,325 +278,320 @@ export default function About({ onNavigate }) {
         <div className="space-y-16">
           {/* Hero Profil About */}
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          {/* Kolom Kiri: Foto Profil berbingkai tegas */}
-          <div className="lg:col-span-5 flex justify-center">
-            <div className="relative w-full max-w-sm sm:max-w-md">
-              <div className="border-2 border-slate-900 bg-white p-3 shadow-[6px_6px_0px_0px_rgba(91,33,182,1)]">
-                <div className="aspect-[4/5] bg-slate-100 overflow-hidden flex items-center justify-center">
-                  <img
-                    src={aboutProfile}
-                    alt="Putu Agus Sumerta Yasa - sumestawsome"
-                    className="w-full h-full object-cover select-none"
-                    loading="eager"
-                  />
-                </div>
-                <div className="pt-3 pb-1 border-t border-slate-200 mt-3 flex items-center justify-between">
-                  <div>
-                    <p className="font-bold text-slate-900 text-sm leading-tight">
-                      Putu Agus Sumerta Yasa
-                    </p>
-                    <p className="font-mono text-xs text-slate-500">
-                      sumestawsome & Gabutz.id
-                    </p>
+            <div className="lg:col-span-5 flex justify-center">
+              <div className="relative w-full max-w-sm sm:max-w-md">
+                <div className="border-2 border-zinc-900 bg-white p-3 rounded-none shadow-none">
+                  <div className="aspect-[4/5] bg-slate-100 overflow-hidden flex items-center justify-center rounded-none">
+                    <img
+                      src={aboutProfile}
+                      alt="Putu Agus Sumerta Yasa - sumestawsome"
+                      className="w-full h-full object-cover select-none rounded-none"
+                      loading="eager"
+                    />
                   </div>
-                  <span className="font-mono text-[11px] font-semibold text-semesta bg-semesta/10 px-2 py-0.5 border border-semesta/20">
-                    S1 Ilmu Komputer
-                  </span>
+                  <div className="pt-3 pb-1 border-t border-zinc-200 mt-3 flex items-center justify-between gap-2">
+                    <div>
+                      <p className="font-sora font-bold text-zinc-900 text-sm leading-tight">
+                        Putu Agus Sumerta Yasa
+                      </p>
+                      <Text variant="mono" className="text-xs text-zinc-500">
+                        sumestawsome &amp; Gabutz.id
+                      </Text>
+                    </div>
+                    <Badge variant="semesta" size="sm">
+                      S1 Ilmu Komputer
+                    </Badge>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Kolom Kanan: Headline & Biografi */}
-          <div className="lg:col-span-7 space-y-6">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-snug">
-              “Kalau aku punya logika yang baik di matematika, kayaknya aku bisa bikin desain yang
-              ngesolve banyak masalah deh, <span className="text-semesta">apalagi ngoding yak?</span>”
-            </h2>
+            <div className="lg:col-span-7 space-y-6">
+              <Heading as="h2" className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 leading-snug">
+                &ldquo;Kalau aku punya logika yang baik di matematika, kayaknya aku bisa bikin desain yang
+                ngesolve banyak masalah deh, <span className="text-semesta">apalagi ngoding yak?</span>&rdquo;
+              </Heading>
 
-            <div className="space-y-4 text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
-              <p>
-                Halo, aku Putu Agus Sumerta Yasa (biasa dipanggil Agus / Sumesta). Saat ini sedang
-                menempuh studi S1 Ilmu Komputer di Universitas Pendidikan Ganesha (UNDIKSHA).
-              </p>
-              <p>
-                Ketertarikanku pada dunia kreatif berawal dari mengotak-atik visual, mulai dari fotografi, editing video untuk film pendek, sampai desain grafis promosi. Di bangku kuliah, kepekaan visual itu aku padukan dengan rekayasa web frontend. Bagiku, website yang bagus bukan cuma kodenya jalan lancar, tapi bagaimana tampilannya enak dilihat, pesannya jelas, dan nyaman dipakai pengguna.
-              </p>
+              <div className="space-y-4">
+                <Text variant="lead" className="text-slate-600">
+                  Halo, aku Putu Agus Sumerta Yasa (biasa dipanggil Agus / Sumesta). Saat ini sedang
+                  menempuh studi S1 Ilmu Komputer di Universitas Pendidikan Ganesha (UNDIKSHA).
+                </Text>
+                <Text variant="lead" className="text-slate-600">
+                  Ketertarikanku pada dunia kreatif berawal dari mengotak-atik visual, mulai dari fotografi, editing video untuk film pendek, sampai desain grafis promosi. Di bangku kuliah, kepekaan visual itu aku padukan dengan rekayasa web frontend. Bagiku, website yang bagus bukan cuma kodenya jalan lancar, tapi bagaimana tampilannya enak dilihat, pesannya jelas, dan nyaman dipakai pengguna.
+                </Text>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* Keahlian & Tools */}
-        <section className="space-y-8 pt-4">
-          <div className="border-b border-slate-200 pb-4">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              Keahlian & Tools
-            </h2>
-            <p className="text-sm sm:text-base text-slate-600 mt-1">
-              Alat tempur dan teknologi yang sering aku pakai sehari-hari
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {skillCategories.map((category, idx) => {
-              const Icon = category.icon;
-              return (
-                <div
-                  key={idx}
-                  className="border border-slate-200 bg-white p-6 flex flex-col justify-between hover:border-semesta/50 transition-colors shadow-sm"
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="p-3 bg-semesta/10 text-semesta border border-semesta/20">
-                        <Icon className="w-5 h-5" />
-                      </span>
-                      <span className="font-mono text-[11px] text-slate-400">
-                        #0{idx + 1}
-                      </span>
-                    </div>
-
-                    <h3 className="text-lg font-bold text-slate-900 mb-2">
-                      {category.title}
-                    </h3>
-
-                    <p className="text-sm text-slate-600 leading-relaxed mb-6 font-normal">
-                      {category.desc}
-                    </p>
-                  </div>
-
-                  <div className="pt-4 border-t border-slate-100 flex flex-wrap gap-2">
-                    {category.badges.map((badge, bIdx) => (
-                      <img
-                        key={bIdx}
-                        src={badge.src}
-                        alt={badge.name}
-                        className="h-7 object-contain select-none"
-                        loading="lazy"
-                      />
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Timeline Pengalaman & Jejak Langkah */}
-        <section className="space-y-8 pt-4">
-          <div className="border-b border-slate-200 pb-4">
-            <span className="font-mono text-xs text-semesta font-semibold uppercase tracking-wider">
-              JEJAK LANGKAH
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
-              Timeline Pengalaman & Jejak Langkah
-            </h2>
-          </div>
-
-          <div className="relative border-l-2 border-slate-300 ml-4 sm:ml-6 pl-6 sm:pl-8 space-y-10">
-            {timeline.map((item, index) => {
-              const ItemIcon = item.icon;
-              return (
-                <div key={index} className="relative group">
-                  {/* Marker Kotak Tegas pada Garis Vertikal */}
-                  <span className="absolute -left-[31px] sm:-left-[39px] top-1.5 w-3.5 h-3.5 bg-semesta border-2 border-white ring-2 ring-semesta/40 inline-block" />
-
-                  <div className="border border-slate-200 bg-white p-6 hover:border-slate-400 transition-colors shadow-sm">
-                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                      <span className="font-mono text-xs font-bold text-semesta bg-semesta/10 px-2.5 py-1 border border-semesta/20">
-                        {item.period}
-                      </span>
-                      <span className="inline-flex items-center gap-1.5 font-mono text-xs text-slate-500 uppercase tracking-wider">
-                        <ItemIcon className="w-3.5 h-3.5 text-semesta" />
-                        <span>{item.badge}</span>
-                      </span>
-                    </div>
-
-                    <h3 className="text-xl font-bold text-slate-900 tracking-tight mb-2">
-                      {item.role}
-                    </h3>
-
-                    <p className="text-sm text-slate-600 leading-relaxed font-normal">
-                      {item.desc}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Prestasi & Sertifikasi */}
-        <section className="space-y-10 pt-4">
-          <div className="border-b border-slate-200 pb-4">
-            <span className="font-mono text-xs text-semesta font-semibold uppercase tracking-wider">
-              PENCAPAIAN & KREDENSIAL
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
-              Prestasi & Sertifikasi
-            </h2>
-            <p className="text-sm sm:text-base text-slate-600 mt-1">
-              Kredensial keahlian terverifikasi dan jejak pencapaian kompetisi nyata.
-            </p>
-          </div>
-
-          {/* Subseksi 1: Lisensi & Sertifikasi Keahlian */}
-          <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 bg-semesta inline-block" />
-              <h3 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
-                Lisensi & Sertifikasi Keahlian
-              </h3>
+          {/* Keahlian & Tools */}
+          <section className="space-y-8 pt-4">
+            <div className="border-b border-zinc-200 pb-4">
+              <Heading as="h2" className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                Keahlian &amp; Tools
+              </Heading>
+              <Text variant="muted" className="text-sm sm:text-base mt-1">
+                Alat tempur dan teknologi yang sering aku pakai sehari-hari
+              </Text>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {certifications.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-none border border-slate-200 bg-white p-4 sm:p-5 hover:border-semesta/50 transition-colors shadow-sm flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-semesta bg-semesta/10 px-2 py-0.5 border border-semesta/20 rounded-none">
-                        <Award className="w-3.5 h-3.5" />
-                        <span>{item.type}</span>
-                      </span>
-                      <span className="font-mono text-[11px] text-slate-400 font-medium">
-                        #0{idx + 1}
-                      </span>
-                    </div>
-
-                    <h4 className="text-base font-bold text-slate-900 tracking-tight mb-1.5 leading-snug">
-                      {item.title}
-                    </h4>
-
-                    <div className="flex flex-wrap items-center gap-x-2 text-xs text-slate-500 mb-2.5 font-mono">
-                      <span className="font-semibold text-semesta">{item.issuer}</span>
-                      <span>•</span>
-                      <span>{item.date}</span>
-                    </div>
-
-                    {item.credentialId && (
-                      <div className="mb-2.5">
-                        <span className="inline-block font-mono text-[11px] bg-slate-100 text-slate-700 px-2 py-0.5 border border-slate-200 rounded-none">
-                          Credential ID: <strong className="text-slate-900">{item.credentialId}</strong>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {skillCategories.map((category, idx) => {
+                const Icon = category.icon;
+                return (
+                  <Card
+                    key={idx}
+                    className="p-6 flex flex-col justify-between hover:border-semesta/50 transition-colors"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between mb-4">
+                        <span className="p-3 bg-semesta/10 text-semesta border border-semesta/20 rounded-none">
+                          <Icon className="w-5 h-5" />
+                        </span>
+                        <span className="font-mono text-[11px] text-zinc-400">
+                          #0{idx + 1}
                         </span>
                       </div>
-                    )}
 
-                    <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed bg-slate-50 p-2.5 border border-slate-100 mb-3 rounded-none font-normal">
-                      {item.detail}
-                    </p>
+                      <Heading as="h3" className="text-lg mb-2">
+                        {category.title}
+                      </Heading>
+
+                      <Text variant="muted" className="text-sm mb-6">
+                        {category.desc}
+                      </Text>
+                    </div>
+
+                    <div className="pt-4 border-t border-zinc-100 flex flex-wrap gap-2">
+                      {category.badges.map((badge, bIdx) => (
+                        <img
+                          key={bIdx}
+                          src={badge.src}
+                          alt={badge.name}
+                          className="h-7 object-contain select-none rounded-none"
+                          loading="lazy"
+                        />
+                      ))}
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Timeline Pengalaman & Jejak Langkah */}
+          <section className="space-y-8 pt-4">
+            <div className="border-b border-zinc-200 pb-4">
+              <span className="font-mono text-xs text-semesta font-semibold uppercase tracking-wider">
+                JEJAK LANGKAH
+              </span>
+              <Heading as="h2" className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+                Timeline Pengalaman &amp; Jejak Langkah
+              </Heading>
+            </div>
+
+            <div className="relative border-l-2 border-zinc-300 ml-4 sm:ml-6 pl-6 sm:pl-8 space-y-10">
+              {timeline.map((item, index) => {
+                const ItemIcon = item.icon;
+                return (
+                  <div key={index} className="relative group">
+                    <span className="absolute -left-[31px] sm:-left-[39px] top-1.5 w-3.5 h-3.5 bg-semesta border-2 border-white ring-2 ring-semesta/40 inline-block rounded-none" />
+
+                    <Card className="p-6 hover:border-zinc-400 transition-colors">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <Badge variant="semesta" size="sm">
+                          {item.period}
+                        </Badge>
+                        <span className="inline-flex items-center gap-1.5 font-mono text-xs text-zinc-500 uppercase tracking-wider">
+                          <ItemIcon className="w-3.5 h-3.5 text-semesta" />
+                          <span>{item.badge}</span>
+                        </span>
+                      </div>
+
+                      <Heading as="h3" className="text-xl mb-2">
+                        {item.role}
+                      </Heading>
+
+                      <Text variant="muted" className="text-sm">
+                        {item.desc}
+                      </Text>
+                    </Card>
                   </div>
+                );
+              })}
+            </div>
+          </section>
 
-                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                    <span className="text-[11px] font-mono text-slate-500 truncate mr-2">
-                      Penerima: <span className="text-slate-800 font-medium">{item.recipient}</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 text-[11px] shrink-0">
+          {/* Prestasi & Sertifikasi */}
+          <section className="space-y-10 pt-4">
+            <div className="border-b border-zinc-200 pb-4">
+              <span className="font-mono text-xs text-semesta font-semibold uppercase tracking-wider">
+                PENCAPAIAN &amp; KREDENSIAL
+              </span>
+              <Heading as="h2" className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+                Prestasi &amp; Sertifikasi
+              </Heading>
+              <Text variant="muted" className="text-sm sm:text-base mt-1">
+                Kredensial keahlian terverifikasi dan jejak pencapaian kompetisi nyata.
+              </Text>
+            </div>
+
+            {/* Subseksi 1: Lisensi & Sertifikasi Keahlian */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 bg-semesta inline-block" />
+                <Heading as="h3" className="text-lg sm:text-xl">
+                  Lisensi &amp; Sertifikasi Keahlian
+                </Heading>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {certifications.map((item, idx) => (
+                  <Card
+                    key={idx}
+                    className="p-4 sm:p-5 hover:border-semesta/50 transition-colors flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <Badge variant="semesta" size="sm" icon={<Award className="w-3.5 h-3.5" />}>
+                          {item.type}
+                        </Badge>
+                        <span className="font-mono text-[11px] text-zinc-400 font-medium">
+                          #0{idx + 1}
+                        </span>
+                      </div>
+
+                      <Heading as="h4" className="text-base mb-1.5 leading-snug">
+                        {item.title}
+                      </Heading>
+
+                      <div className="flex flex-wrap items-center gap-x-2 text-xs text-zinc-500 mb-2.5 font-mono">
+                        <span className="font-semibold text-semesta">{item.issuer}</span>
+                        <span>•</span>
+                        <span>{item.date}</span>
+                      </div>
+
+                      {item.credentialId ? (
+                        <div className="mb-2.5">
+                          <Badge variant="neutral" size="sm" className="normal-case tracking-normal">
+                            Credential ID: {item.credentialId}
+                          </Badge>
+                        </div>
+                      ) : null}
+
+                      <p className="text-xs sm:text-[13px] text-zinc-600 leading-relaxed bg-zinc-50 p-2.5 border border-zinc-100 mb-3 rounded-none font-normal">
+                        {item.detail}
+                      </p>
+                    </div>
+
+                    <div className="pt-3 border-t border-zinc-100 flex items-center justify-between text-xs">
+                      <span className="text-[11px] font-mono text-zinc-500 truncate mr-2">
+                        Penerima: <span className="text-zinc-800 font-medium">{item.recipient}</span>
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 text-[11px] shrink-0">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>Terverifikasi</span>
+                      </span>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </div>
+
+            {/* Subseksi 2: Penghargaan & Kompetisi */}
+            <div className="space-y-4 pt-4">
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 bg-semesta inline-block" />
+                <Heading as="h3" className="text-lg sm:text-xl">
+                  Penghargaan &amp; Kompetisi
+                </Heading>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {awards.map((item, idx) => (
+                  <Card
+                    key={idx}
+                    className="p-4 sm:p-5 hover:border-semesta/50 transition-colors flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <Badge variant="semesta" size="sm" icon={<Award className="w-3.5 h-3.5" />}>
+                          {item.badge}
+                        </Badge>
+                        <span className="font-mono text-[11px] text-zinc-400 font-medium">
+                          #0{idx + 1}
+                        </span>
+                      </div>
+
+                      <Heading as="h4" className="text-base mb-1.5 leading-snug">
+                        {item.title}
+                      </Heading>
+
+                      <div className="flex flex-wrap items-center gap-x-2 text-xs text-zinc-500 mb-2.5 font-mono">
+                        <span className="font-semibold text-zinc-700">{item.organizer}</span>
+                        <span>•</span>
+                        <span>{item.detail}</span>
+                      </div>
+
+                      <Text variant="muted" className="text-xs sm:text-[13px]">
+                        {item.desc}
+                      </Text>
+                    </div>
+
+                    <div className="pt-3 mt-3 border-t border-zinc-100 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>Terverifikasi</span>
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Subseksi 2: Penghargaan & Kompetisi */}
-          <div className="space-y-4 pt-4">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 bg-semesta inline-block" />
-              <h3 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
-                Penghargaan & Kompetisi
-              </h3>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {awards.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-none border border-slate-200 bg-white p-4 sm:p-5 hover:border-semesta/50 transition-colors shadow-sm flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-semesta bg-semesta/10 px-2 py-0.5 border border-semesta/20 rounded-none">
-                        <Award className="w-3.5 h-3.5" />
-                        <span>{item.badge}</span>
-                      </span>
-                      <span className="font-mono text-[11px] text-slate-400 font-medium">
-                        #{idx + 1}
-                      </span>
+                      <span>Rekam Jejak Terverifikasi</span>
                     </div>
-
-                    <h4 className="text-base font-bold text-slate-900 tracking-tight mb-1.5 leading-snug">
-                      {item.title}
-                    </h4>
-
-                    <div className="flex flex-wrap items-center gap-x-2 text-xs text-slate-500 mb-2.5 font-mono">
-                      <span className="font-semibold text-slate-700">{item.organizer}</span>
-                      <span>•</span>
-                      <span>{item.detail}</span>
-                    </div>
-
-                    <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed font-normal">
-                      {item.desc}
-                    </p>
-                  </div>
-
-                  <div className="pt-3 mt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Rekam Jejak Terverifikasi</span>
-                  </div>
-                </div>
-              ))}
+                  </Card>
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* CTA Penutup */}
-        <section className="border border-slate-200 bg-white p-8 sm:p-12 text-center space-y-6 shadow-sm">
-          <div className="inline-flex items-center gap-2 font-mono text-xs text-semesta bg-semesta/10 px-3 py-1 border border-semesta/20">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>KOLABORASI & KONSULTASI</span>
-          </div>
+          {/* CTA Penutup */}
+          <Card className="p-8 sm:p-12 text-center space-y-6">
+            <Badge variant="semesta" icon={<Sparkles className="w-3.5 h-3.5" />}>
+              KOLABORASI &amp; KONSULTASI
+            </Badge>
 
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight max-w-2xl mx-auto">
-            Gimana? Sudah siap kerja bareng sumestawsome?
-          </h2>
+            <Heading as="h2" className="text-2xl sm:text-3xl md:text-4xl font-extrabold max-w-2xl mx-auto">
+              Gimana? Sudah siap kerja bareng sumestawsome?
+            </Heading>
 
-          <p className="text-base text-slate-600 max-w-xl mx-auto font-normal">
-            Mau bikin desain, video promosi, atau diskusi bikin website? Ngobrol santai aja dulu,
-            klik tombol di bawah.
-          </p>
+            <Text variant="muted" className="text-base max-w-xl mx-auto">
+              Mau bikin desain, video promosi, atau diskusi bikin website? Ngobrol santai aja dulu,
+              klik tombol di bawah.
+            </Text>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
-            <a
-              href={waUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-semesta hover:opacity-90 text-white text-base font-semibold border border-semesta transition-colors"
-            >
-              <MessageSquare className="w-5 h-5" />
-              <span>Hubungi via WhatsApp</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </a>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
+              <a
+                href={waUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-semesta hover:bg-semesta/90 text-white text-base font-semibold border border-semesta transition-colors rounded-none shadow-none"
+              >
+                <MessageSquare className="w-5 h-5" />
+                <span>Hubungi via WhatsApp</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </a>
 
-            <button
-              type="button"
-              onClick={() => {
-                onNavigate('home');
-                setTimeout(() => {
-                  const el = document.getElementById('karya');
-                  if (el) el.scrollIntoView({ behavior: 'smooth' });
-                }, 100);
-              }}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 border border-slate-300 hover:bg-slate-100 text-slate-800 text-base font-semibold transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Kembali ke Karya</span>
-            </button>
-          </div>
-        </section>
+              <Button
+                variant="white"
+                size="lg"
+                leftIcon={<ArrowLeft className="w-4 h-4" />}
+                onClick={() => {
+                  onNavigate('home');
+                  setTimeout(() => {
+                    const el = document.getElementById('karya');
+                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                  }, 100);
+                }}
+                className="w-full sm:w-auto"
+              >
+                Kembali ke Karya
+              </Button>
+            </div>
+          </Card>
         </div>
       </div>
     </div>

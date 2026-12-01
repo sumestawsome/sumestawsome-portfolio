@@ -25,7 +25,6 @@ import {
   Calendar,
   Clock,
   ArrowLeft,
-  ChevronRight,
   ChevronDown,
   Share2,
   Check,
@@ -36,6 +35,17 @@ import {
   FileCode,
   Link2,
 } from 'lucide-react';
+import {
+  Avatar,
+  Badge,
+  Breadcrumb,
+  Button,
+  Divider,
+  EmptyState,
+  Heading,
+  Skeleton,
+  useToast,
+} from '@/components/ui';
 
 function detectTrafficSource() {
   if (typeof window === 'undefined') return 'Direct / Langsung';
@@ -65,11 +75,11 @@ function detectDeviceType() {
 }
 
 export default function BlogDetail({ slug, onNavigate = () => {} }) {
+  const toast = useToast();
   const [post, setPost] = useState(null);
   const [relatedPosts, setRelatedPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [copied, setCopied] = useState(false);
   const [mobileTocOpen, setMobileTocOpen] = useState(false);
   const [viewsCount, setViewsCount] = useState(0);
   const [copiedMarkdown, setCopiedMarkdown] = useState(false);
@@ -414,6 +424,7 @@ export default function BlogDetail({ slug, onNavigate = () => {} }) {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       await navigator.clipboard.writeText(url);
       setShareNotice('Tautan Tersalin!');
+      toast.success('Tautan Tersalin', 'URL artikel kanonikal disalin ke clipboard.');
       setTimeout(() => {
         setShareNotice(null);
         setShareOpen(false);
@@ -446,9 +457,11 @@ ${contentText}
 
     navigator.clipboard.writeText(markdownText).then(() => {
       setCopiedMarkdown(true);
+      toast.success('Markdown Tersalin', 'Konten artikel siap ditempel dalam format .md.');
       setTimeout(() => setCopiedMarkdown(false), 2000);
     }).catch((err) => {
       console.error('Gagal menyalin markdown:', err);
+      toast.danger('Gagal Menyalin Markdown', err.message);
     });
   };
 
@@ -459,21 +472,21 @@ ${contentText}
     return (
       <div className="bg-slate-50 min-h-screen py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-6 w-48 bg-zinc-200 animate-pulse rounded-none mb-8" />
+          <Skeleton className="h-6 w-48 mb-8" />
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-8 space-y-6">
-              <div className="h-10 bg-zinc-200 animate-pulse w-3/4 rounded-none" />
-              <div className="h-4 bg-zinc-200 animate-pulse w-1/3 rounded-none" />
-              <div className="aspect-[16/9] bg-zinc-200 animate-pulse rounded-none" />
+              <Skeleton className="h-10 w-3/4" />
+              <Skeleton className="h-4 w-1/3" />
+              <Skeleton className="aspect-[16/9] w-full" />
               <div className="space-y-3 pt-6">
-                <div className="h-4 bg-zinc-200 animate-pulse rounded-none" />
-                <div className="h-4 bg-zinc-200 animate-pulse rounded-none" />
-                <div className="h-4 bg-zinc-200 animate-pulse w-5/6 rounded-none" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-5/6" />
               </div>
             </div>
             <div className="lg:col-span-4 space-y-6">
-              <div className="h-48 bg-zinc-200 animate-pulse rounded-none" />
-              <div className="h-64 bg-zinc-200 animate-pulse rounded-none" />
+              <Skeleton className="h-48 w-full" />
+              <Skeleton className="h-64 w-full" />
             </div>
           </div>
         </div>
@@ -486,22 +499,30 @@ ${contentText}
     return (
       <div className="bg-slate-50 min-h-screen py-16">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="border-2 border-semesta bg-white p-8 sm:p-12 text-center rounded-none">
-            <AlertCircle className="w-12 h-12 text-semesta mx-auto mb-4" />
-            <h1 className="text-2xl font-bold text-zinc-900 mb-2">Artikel Tidak Ditemukan</h1>
-            <p className="text-zinc-600 mb-6">{error || 'Data artikel tidak tersedia di sistem.'}</p>
-            <button
-              type="button"
-              onClick={() => onNavigate('blog')}
-              className="inline-flex items-center gap-2 bg-semesta hover:bg-semesta/90 text-white font-semibold py-2.5 px-6 rounded-none text-sm font-mono transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" /> Kembali ke Katalog Blog
-            </button>
-          </div>
+          <EmptyState
+            icon={<AlertCircle className="w-8 h-8 text-semesta" />}
+            title="Artikel Tidak Ditemukan"
+            description={error || 'Data artikel tidak tersedia di sistem.'}
+            action={
+              <Button
+                variant="primary"
+                leftIcon={<ArrowLeft className="w-4 h-4" />}
+                onClick={() => onNavigate('blog')}
+                className="font-mono"
+              >
+                Kembali ke Katalog Blog
+              </Button>
+            }
+            className="bg-white border-2 border-solid border-semesta p-8 sm:p-12"
+          />
         </div>
       </div>
     );
   }
+
+  const authorName =
+    post.author?.name || (typeof post.author === 'string' ? post.author : 'Admin Sumesta');
+  const authorAvatar = post.author?.avatar || post.authorAvatar || '';
 
   return (
     <article className="bg-slate-50 min-h-screen py-6 sm:py-12">
@@ -523,106 +544,58 @@ ${contentText}
             </div>
 
             {/* Desktop/Tablet Breadcrumb (>= sm) */}
-            <nav
-              aria-label="Breadcrumb"
-              className="hidden sm:flex items-center flex-wrap gap-1.5 text-xs font-mono text-zinc-500"
-            >
-              <a
-                href="/"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate('home');
-                }}
-                className="hover:text-semesta transition-colors"
-              >
-                Beranda
-              </a>
-              <ChevronRight className="w-3.5 h-3.5 text-zinc-400" />
-              <a
-                href="/blog"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate('blog');
-                }}
-                className="hover:text-semesta transition-colors"
-              >
-                Blog
-              </a>
-              <ChevronRight className="w-3.5 h-3.5 text-zinc-400" />
-              <span className="text-zinc-700 font-medium">{post.category || 'Umum'}</span>
-              <ChevronRight className="w-3.5 h-3.5 text-zinc-400" />
-              <span className="text-semesta font-semibold truncate max-w-xs">{post.title}</span>
-            </nav>
+            <Breadcrumb
+              className="hidden sm:flex"
+              items={[
+                { label: 'Beranda', href: '/', onClick: () => onNavigate('home') },
+                { label: 'Blog', href: '/blog', onClick: () => onNavigate('blog') },
+                { label: post.category || 'Umum' },
+                { label: post.title },
+              ]}
+            />
           </div>
 
           {/* Sisi Kanan: Tombol Salin Markdown Sejajar di Atas Sidebar Daftar Isi */}
-          <button
-            type="button"
+          <Button
+            size="sm"
+            variant={copiedMarkdown ? 'primary' : 'white'}
             onClick={handleCopyMarkdown}
-            className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-mono transition-colors rounded-none border shadow-none self-start sm:self-auto ${
-              copiedMarkdown
-                ? 'border-semesta text-semesta bg-semesta/5 font-bold'
-                : 'border-zinc-300 dark:border-zinc-700 bg-white text-zinc-700 hover:border-semesta hover:text-semesta'
-            }`}
+            leftIcon={copiedMarkdown ? <Check className="w-3.5 h-3.5" /> : <FileCode className="w-3.5 h-3.5" />}
+            className="font-mono self-start sm:self-auto"
             title="Salin seluruh konten artikel dalam format Markdown bersih"
           >
-            {copiedMarkdown ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-semesta" />
-                <span>Tersalin (.md)!</span>
-              </>
-            ) : (
-              <>
-                <FileCode className="w-3.5 h-3.5 text-zinc-500" />
-                <span>Salin Markdown</span>
-              </>
-            )}
-          </button>
+            {copiedMarkdown ? 'Tersalin (.md)!' : 'Salin Markdown'}
+          </Button>
         </div>
 
         {/* 2-Kolom Layout Desktop */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Kolom Konten Utama (8 Kolom) */}
-          <div className="lg:col-span-8 bg-white border-y sm:border border-zinc-200 dark:border-zinc-800 px-4 py-6 sm:p-8 lg:p-10 rounded-none">
+          <div className="lg:col-span-8 bg-white border-y sm:border border-zinc-200 px-4 py-6 sm:p-8 lg:p-10 rounded-none shadow-none">
             {/* Header Artikel */}
             <header className="mb-8 border-b border-zinc-200 pb-8">
               <div className="flex items-center gap-2 mb-4">
-                <span className="bg-semesta/10 text-semesta border border-semesta/20 text-xs font-bold px-3 py-1 rounded-none font-mono uppercase tracking-wider">
+                <Badge variant="semesta">
                   {post.category || 'Teknologi'}
-                </span>
-                {post.isFeatured && (
-                  <span className="bg-semesta text-white text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-none">
+                </Badge>
+                {post.isFeatured ? (
+                  <Badge variant="black" size="sm" className="bg-semesta border-semesta">
                     Unggulan
-                  </span>
-                )}
+                  </Badge>
+                ) : null}
               </div>
 
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-zinc-900 leading-tight mb-4">
+              <Heading as="h1" className="text-2xl sm:text-3xl lg:text-4xl leading-tight mb-4">
                 {post.title}
-              </h1>
+              </Heading>
 
               {/* Meta Bar */}
               <div className="flex flex-wrap items-center justify-between gap-4 pt-2 text-xs text-zinc-500 font-mono border-t border-zinc-100">
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-3 sm:gap-4">
                   <div className="flex items-center gap-2">
-                    {post.author?.avatar || post.authorAvatar ? (
-                      <img
-                        src={post.author?.avatar || post.authorAvatar}
-                        alt={post.author?.name || (typeof post.author === 'string' ? post.author : 'Admin Sumesta')}
-                        onError={(e) => {
-                          e.currentTarget.onerror = null;
-                          const authorName = post.author?.name || (typeof post.author === 'string' ? post.author : 'Admin');
-                          e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(authorName)}&background=2563eb&color=fff&bold=true`;
-                        }}
-                        className="w-6 h-6 rounded-none border border-zinc-300 object-cover"
-                      />
-                    ) : (
-                      <div className="w-6 h-6 bg-semesta text-white text-xs font-bold flex items-center justify-center rounded-none">
-                        {post.author?.name ? post.author.name[0] : (typeof post.author === 'string' ? post.author[0] : 'S')}
-                      </div>
-                    )}
+                    <Avatar src={authorAvatar} name={authorName} size="sm" className="w-6 h-6 text-[10px]" />
                     <span className="font-sans font-semibold text-zinc-800">
-                      {post.author?.name || (typeof post.author === 'string' ? post.author : 'Admin Sumesta')}
+                      {authorName}
                     </span>
                   </div>
                   <span>•</span>
@@ -932,7 +905,7 @@ ${contentText}
                   td: ({ children }) => (
                     <td className="border border-zinc-200 p-3 text-zinc-700">{children}</td>
                   ),
-                  hr: () => <hr className="border-t border-zinc-200 my-8" />,
+                  hr: () => <Divider className="my-8" />,
                 }}
               >
                 {post.content || ''}
@@ -942,30 +915,15 @@ ${contentText}
             {/* Author Box */}
             <div className="mt-12 pt-8 border-t border-zinc-200">
               <div className="border border-zinc-200 bg-zinc-50 p-6 rounded-none flex flex-col sm:flex-row items-center sm:items-start gap-5">
-                {post.author?.avatar || post.authorAvatar ? (
-                  <img
-                    src={post.author?.avatar || post.authorAvatar}
-                    alt={post.author?.name || (typeof post.author === 'string' ? post.author : 'Admin Sumesta')}
-                    onError={(e) => {
-                      e.currentTarget.onerror = null;
-                      const authorName = post.author?.name || (typeof post.author === 'string' ? post.author : 'Admin');
-                      e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(authorName)}&background=2563eb&color=fff&bold=true`;
-                    }}
-                    className="w-16 h-16 rounded-none border border-zinc-300 object-cover flex-shrink-0"
-                  />
-                ) : (
-                  <div className="w-16 h-16 bg-semesta text-white text-2xl font-bold flex items-center justify-center rounded-none flex-shrink-0">
-                    {post.author?.name ? post.author.name[0] : (typeof post.author === 'string' ? post.author[0] : 'S')}
-                  </div>
-                )}
+                <Avatar src={authorAvatar} name={authorName} size="xl" />
                 <div className="text-center sm:text-left">
                   <div className="flex items-center justify-center sm:justify-start gap-2 mb-1">
                     <span className="font-bold text-base text-zinc-900">
-                      {post.author?.name || (typeof post.author === 'string' ? post.author : 'Admin Sumesta')}
+                      {authorName}
                     </span>
-                    <span className="text-[10px] bg-semesta/10 text-semesta border border-semesta/20 px-2 py-0.5 rounded-none font-mono">
+                    <Badge variant="semesta" size="sm">
                       Penulis
-                    </span>
+                    </Badge>
                   </div>
                   <p className="text-sm text-zinc-600 mb-3">
                     {post.author?.bio || post.authorRole || 'Full-stack developer & tech enthusiast.'}
@@ -983,7 +941,7 @@ ${contentText}
             </div>
 
             {/* Artikel Terkait (Otomatis tersembunyi jika total artikel <= 1) */}
-            {relatedPosts.length > 0 && (
+            {relatedPosts.length > 0 ? (
               <div className="mt-12 pt-8 border-t border-zinc-200">
                 <div className="flex items-center gap-2 mb-6">
                   <BookOpen className="w-4 h-4 text-semesta" />
@@ -997,7 +955,7 @@ ${contentText}
                   ))}
                 </div>
               </div>
-            )}
+            ) : null}
           </div>
 
           {/* Kolom Sidebar Kanan (4 Kolom, Sticky) */}

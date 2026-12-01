@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import heroProfile from '../assets/hero-profile.png';
 import { MessageSquare, ArrowDown } from 'lucide-react';
+import { Badge, Heading, Text } from '@/components/ui';
 
 import photoshopSvg from '../assets/photoshop.svg';
 import afterEffectsSvg from '../assets/after-effects.svg';
@@ -13,8 +14,8 @@ import cloudflareSvg from '../assets/cloudflare.svg';
 
 export default function Hero() {
   const slides = [
-    '● OPEN FOR FREELANCE & COLLABORATION',
-    '● CREATIVE DESIGNER & FRONT-END DEVELOPER',
+    'OPEN FOR FREELANCE & COLLABORATION',
+    'CREATIVE DESIGNER & FRONT-END DEVELOPER',
   ];
   const [activeSlide, setActiveSlide] = useState(0);
 
@@ -115,22 +116,27 @@ export default function Hero() {
           {/* Layer 20: Left Column (Headline, Badge, & CTA) */}
           <div className="md:col-span-6 lg:col-span-7 flex flex-col items-start text-left space-y-6 relative z-20 pt-4 pb-6 md:py-8 lg:py-12">
             {/* Rotating Badge */}
-            <div className="inline-flex items-center">
-              <span className="font-mono text-xs text-semesta bg-semesta/10 px-3 py-1 border border-semesta/20 transition-all duration-300 inline-block">
-                {slides[activeSlide]}
-              </span>
-            </div>
+            <Badge
+              variant="semesta"
+              icon={<span className="w-2 h-2 bg-semesta inline-block rounded-none" />}
+              className="transition-all duration-300"
+            >
+              {slides[activeSlide]}
+            </Badge>
 
             {/* Headline */}
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.15]">
-              Bisa Desain & Bikin Web Semampunya. <br className="hidden sm:inline" />
+            <Heading
+              as="h1"
+              className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 leading-[1.15]"
+            >
+              Bisa Desain &amp; Bikin Web Semampunya. <br className="hidden sm:inline" />
               <span className="text-semesta">Ngobrol Aja Dulu.</span>
-            </h1>
+            </Heading>
 
             {/* Sub-headline */}
-            <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl font-normal">
+            <Text variant="lead" className="text-slate-600 max-w-2xl">
               Bebas mau ngobrol atau diskusi santai dulu. Ceritain aja apa kendala dan tujuan utama yang pengin kamu capai. Biar solusi yang kita garap bareng, baik itu desain visual, animasi video, atau website, bener-bener tepat sasaran dan nggak asal beres.
-            </p>
+            </Text>
 
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2 w-full sm:w-auto">
@@ -138,7 +144,7 @@ export default function Hero() {
                 href={waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2.5 bg-semesta hover:opacity-90 text-white px-6 py-3.5 border border-semesta font-semibold text-base transition-colors"
+                className="inline-flex items-center justify-center gap-2.5 bg-semesta hover:bg-semesta/90 text-white px-6 py-3.5 border border-semesta font-semibold text-base transition-colors rounded-none shadow-none"
               >
                 <MessageSquare className="w-5 h-5" />
                 <span>Konsultasi Proyek</span>
@@ -146,7 +152,7 @@ export default function Hero() {
 
               <a
                 href="#karya"
-                className="inline-flex items-center justify-center gap-2 border border-slate-300 hover:bg-slate-100 text-slate-800 px-6 py-3.5 font-semibold text-base transition-colors"
+                className="inline-flex items-center justify-center gap-2 bg-white border border-zinc-300 hover:bg-zinc-100 text-zinc-950 px-6 py-3.5 font-semibold text-base transition-colors rounded-none shadow-none"
               >
                 <span>Ini Karyaku</span>
                 <ArrowDown className="w-4 h-4" />
@@ -156,10 +162,9 @@ export default function Hero() {
 
           {/* Right Column / Hero Orbit & Image */}
           <div className="md:col-span-6 lg:col-span-5 w-full flex justify-center lg:justify-end items-end relative overflow-visible">
-            {/* Kontainer pembungkus foto terpadu (overflow-visible agar orbit dan kaki tembus ke MetricBar) */}
             <div className="relative w-full flex justify-center lg:justify-end items-end overflow-visible">
               <div className="relative flex justify-center items-end overflow-visible">
-                {/* Layer 0 (Wadah Orbit terpusat di belakang dada/badan foto dengan vertical fade mask) */}
+                {/* Layer 0: Wadah Orbit */}
                 <div
                   className="absolute top-[44%] left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-0 overflow-visible w-[460px] h-[460px] sm:w-[540px] sm:h-[540px] lg:w-[600px] lg:h-[600px] flex items-center justify-center"
                   style={{
@@ -167,12 +172,9 @@ export default function Hero() {
                     WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 40%, rgba(0,0,0,0.8) 65%, rgba(0,0,0,0) 98%)',
                   }}
                 >
-                  {/* Outer Decorative Track Ring */}
                   <div className="orbit-track w-[360px] h-[360px] sm:w-[440px] sm:h-[440px] lg:w-[500px] lg:h-[500px] border border-semesta/20 rounded-full absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
-                  {/* Inner Decorative Track Ring */}
                   <div className="orbit-track w-[270px] h-[270px] sm:w-[330px] sm:h-[330px] lg:w-[380px] lg:h-[380px] border border-semesta/15 border-dashed rounded-full absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
 
-                  {/* Rotating Orbit Container */}
                   <div className="orbit-track relative w-[360px] h-[360px] sm:w-[440px] sm:h-[440px] lg:w-[500px] lg:h-[500px] animate-orbit animate-[spin_28s_linear_infinite]">
                     {orbitingBadges.map((badge) => (
                       <div
@@ -181,7 +183,7 @@ export default function Hero() {
                         style={{ top: `${badge.top}%`, left: `${badge.left}%` }}
                         title={badge.name}
                       >
-                        <div className="rounded-none border border-slate-200 bg-white shadow-sm p-1 sm:p-1.5 flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 hover:border-semesta transition-colors animate-orbit-reverse animate-[spin_28s_linear_infinite_reverse]">
+                        <div className="rounded-none shadow-none border border-zinc-200 bg-white p-1 sm:p-1.5 flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 hover:border-semesta transition-colors animate-orbit-reverse animate-[spin_28s_linear_infinite_reverse]">
                           <img
                             src={badge.icon}
                             alt={badge.alt}
@@ -194,7 +196,7 @@ export default function Hero() {
                   </div>
                 </div>
 
-                {/* Layer 10 (Foto Profil Hero utuh dengan overlap margin negatif ke MetricBar) */}
+                {/* Layer 10: Foto Profil Hero */}
                 <img
                   src={heroProfile}
                   alt="Putu Agus Sumerta - Web Developer & Designer Portfolio"

@@ -6,31 +6,46 @@ import AdminLayout from '../../components/admin/AdminLayout';
 import {
   Save,
   ArrowLeft,
-  Upload,
   Image as ImageIcon,
-  Check,
-  Eye,
-  AlertCircle,
   Loader2,
-  Sparkles,
   Zap,
-  X,
   FileJson,
   FolderGit2,
   Star,
 } from 'lucide-react';
-import { toast, Toaster } from 'sonner';
 import { slugify } from '../../utils/slugify';
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  FileDropzone,
+  FormField,
+  Heading,
+  IconButton,
+  Input,
+  Modal,
+  Select,
+  Skeleton,
+  Switch,
+  Text,
+  Textarea,
+  useToast,
+} from '@/components/ui';
 
 const CATEGORIES = [
-  'Web Development',
-  'Desain Grafis',
-  'Multimedia',
-  'UI/UX Design',
+  { value: 'Web Development', label: 'Web Development' },
+  { value: 'Desain Grafis', label: 'Desain Grafis' },
+  { value: 'Multimedia', label: 'Multimedia' },
+  { value: 'UI/UX Design', label: 'UI/UX Design' },
 ];
 
 export default function AdminKaryaEditor({ slug: initialSlug, onNavigate = () => {} }) {
   const isEditMode = Boolean(initialSlug);
+  const toast = useToast();
 
   const [loadingProject, setLoadingProject] = useState(isEditMode);
   const [saving, setSaving] = useState(false);
@@ -80,7 +95,7 @@ export default function AdminKaryaEditor({ slug: initialSlug, onNavigate = () =>
 
         if (!snap.exists()) {
           setErrorMessage(`Karya dengan slug "${initialSlug}" tidak ditemukan di Firestore.`);
-          toast.error('Karya tidak ditemukan.');
+          toast.danger('Karya tidak ditemukan');
           return;
         }
 
@@ -95,8 +110,8 @@ export default function AdminKaryaEditor({ slug: initialSlug, onNavigate = () =>
           tags: Array.isArray(data.tags)
             ? data.tags.join(', ')
             : Array.isArray(data.tools)
-            ? data.tools.join(', ')
-            : data.tags || '',
+              ? data.tools.join(', ')
+              : data.tags || '',
           demoUrl: data.demoUrl || data.link || '',
           projectUrl: data.projectUrl || data.demoUrl || data.link || '',
           repoUrl: data.repoUrl || '',
@@ -108,13 +123,14 @@ export default function AdminKaryaEditor({ slug: initialSlug, onNavigate = () =>
       } catch (err) {
         console.error('Gagal memuat karya:', err);
         setErrorMessage('Gagal memuat data karya: ' + err.message);
-        toast.error('Gagal memuat data karya.');
+        toast.danger('Gagal Memuat Data Karya', err.message);
       } finally {
         setLoadingProject(false);
       }
     }
 
     loadProject();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialSlug, isEditMode]);
 
   // Handler auto-generate slug saat mengetik judul
@@ -128,8 +144,8 @@ export default function AdminKaryaEditor({ slug: initialSlug, onNavigate = () =>
   };
 
   // Upload Cover Image via 2-stage uploader (Cloudinary -> Rumahweb CDN)
-  const handleCoverUpload = async (e) => {
-    const file = e.target.files?.[0];
+  const handleCoverUpload = async (fileOrEvent) => {
+    const file = fileOrEvent?.target ? fileOrEvent.target.files?.[0] : fileOrEvent;
     if (!file) return;
 
     setUploadingCover(true);
@@ -141,11 +157,11 @@ export default function AdminKaryaEditor({ slug: initialSlug, onNavigate = () =>
         ...prev,
         coverImage: finalUrl,
       }));
-      toast.success('Gambar cover berhasil diunggah ke Rumahweb CDN!');
+      toast.success('Gambar Cover Diunggah', 'Cover berhasil disimpan ke Rumahweb CDN.');
     } catch (err) {
       console.error('Gagal upload cover karya:', err);
       setErrorMessage(`Gagal mengunggah cover image: ${err.message}`);
-      toast.error('Gagal upload cover: ' + err.message);
+      toast.danger('Gagal Upload Cover', err.message);
     } finally {
       setUploadingCover(false);
     }
@@ -218,7 +234,7 @@ export default function AdminKaryaEditor({ slug: initialSlug, onNavigate = () =>
     setImportModalOpen(false);
     setJsonInput('');
     setJsonError(null);
-    toast.success('Data karya berhasil dimuat ke formulir!');
+    toast.success('Data Karya Dimuat', 'Data berhasil diterapkan ke formulir.');
   };
 
   // Simpan data karya ke Firestore
@@ -226,24 +242,22 @@ export default function AdminKaryaEditor({ slug: initialSlug, onNavigate = () =>
     e.preventDefault();
     setErrorMessage(null);
 
-    // Validasi form
     if (!formData.title.trim()) {
-      toast.error('Judul karya wajib diisi.');
+      toast.warning('Validasi', 'Judul karya wajib diisi.');
       return;
     }
 
     const finalSlug = (formData.slug || slugify(formData.title)).trim();
     if (!finalSlug) {
-      toast.error('Slug URL wajib diisi.');
+      toast.warning('Validasi', 'Slug URL wajib diisi.');
       return;
     }
 
     if (!formData.coverImage.trim()) {
-      toast.error('URL gambar cover wajib diisi atau diunggah.');
+      toast.warning('Validasi', 'URL gambar cover wajib diisi atau diunggah.');
       return;
     }
 
-    // Parsing tags
     const tagsArray = formData.tags
       .split(',')
       .map((t) => t.trim())
@@ -279,19 +293,19 @@ export default function AdminKaryaEditor({ slug: initialSlug, onNavigate = () =>
       await setDoc(docRef, payload, { merge: true });
 
       toast.success(
+        isEditMode ? 'Karya Diperbarui' : 'Karya Ditambahkan',
         isEditMode
-          ? `Karya "${payload.title}" berhasil diperbarui!`
-          : `Karya "${payload.title}" berhasil ditambahkan ke portofolio!`
+          ? `Karya "${payload.title}" berhasil diperbarui.`
+          : `Karya "${payload.title}" berhasil ditambahkan ke portofolio.`
       );
 
-      // Beri jeda sejenak lalu arahkan kembali ke daftar karya admin
       setTimeout(() => {
         onNavigate('admin-karya');
       }, 700);
     } catch (err) {
       console.error('Gagal menyimpan karya:', err);
       setErrorMessage(`Gagal menyimpan karya ke database: ${err.message}`);
-      toast.error('Gagal menyimpan karya: ' + err.message);
+      toast.danger('Gagal Menyimpan Karya', err.message);
     } finally {
       setSaving(false);
     }
@@ -299,438 +313,374 @@ export default function AdminKaryaEditor({ slug: initialSlug, onNavigate = () =>
 
   return (
     <AdminLayout currentAdminView="karya-editor" onNavigate={onNavigate}>
-      <Toaster position="top-right" richColors />
-
       {/* Top Header & Navigation */}
       <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800 pb-4">
         <div className="flex items-center gap-3">
-          <button
-            type="button"
+          <IconButton
+            variant="ghost"
+            size="sm"
             onClick={() => onNavigate('admin-karya')}
-            className="p-2 text-zinc-400 hover:text-white bg-zinc-900 border border-zinc-800 hover:border-zinc-700 rounded-none transition-colors shadow-none"
+            ariaLabel="Kembali ke Daftar Karya"
             title="Kembali ke Daftar Karya"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </button>
+            className="bg-zinc-900 border border-zinc-800 hover:border-zinc-700"
+            icon={<ArrowLeft className="w-4 h-4" />}
+          />
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+            <Heading as="h1" className="text-xl sm:text-2xl flex items-center gap-2">
               <FolderGit2 className="w-5 h-5 text-semesta" />
               <span>{isEditMode ? 'Edit Karya Portofolio' : 'Tambah Karya Baru'}</span>
-            </h1>
-            <p className="text-zinc-500 font-mono text-xs">
+            </Heading>
+            <Text variant="mono" className="text-zinc-500 text-xs">
               {isEditMode ? `ID Dokumen: ${initialSlug}` : 'Buat dan rilis karya baru ke katalog publik'}
-            </p>
+            </Text>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          {/* Tombol Impor JSON Cepat */}
-          <button
-            type="button"
+          <Button
+            variant="outline"
+            size="sm"
+            leftIcon={<FileJson className="w-3.5 h-3.5 text-semesta" />}
             onClick={() => setImportModalOpen(true)}
-            className="px-3.5 py-2 text-xs font-mono font-semibold bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 hover:border-semesta rounded-none transition-colors flex items-center gap-1.5 shadow-none"
+            className="font-mono"
           >
-            <FileJson className="w-3.5 h-3.5 text-semesta" />
-            <span>⚡ Impor dari JSON</span>
-          </button>
+            Impor dari JSON
+          </Button>
 
-          {/* Tombol Simpan */}
-          <button
-            type="button"
+          <Button
+            variant="primary"
+            size="sm"
+            loading={saving}
+            disabled={loadingProject}
+            leftIcon={<Save className="w-4 h-4" />}
             onClick={handleSave}
-            disabled={saving || loadingProject}
-            className="bg-semesta hover:bg-semesta/90 text-white font-mono font-semibold px-5 py-2 text-xs sm:text-sm rounded-none flex items-center gap-2 transition-colors disabled:opacity-50 shadow-none cursor-pointer"
+            className="font-mono"
           >
-            {saving ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Menyimpan...</span>
-              </>
-            ) : (
-              <>
-                <Save className="w-4 h-4" />
-                <span>Simpan Karya</span>
-              </>
-            )}
-          </button>
+            {saving ? 'Menyimpan...' : 'Simpan Karya'}
+          </Button>
         </div>
       </div>
 
       {/* Error Banner */}
-      {errorMessage && (
-        <div className="mb-6 p-4 bg-red-950/30 border border-red-500/50 text-red-400 text-xs font-mono rounded-none flex items-center gap-2.5 shadow-none">
-          <AlertCircle className="w-4 h-4 flex-shrink-0" />
-          <span>{errorMessage}</span>
-        </div>
-      )}
+      {errorMessage ? (
+        <Alert variant="danger" className="mb-6 font-mono text-xs" onClose={() => setErrorMessage(null)}>
+          {errorMessage}
+        </Alert>
+      ) : null}
 
       {loadingProject ? (
-        <div className="border border-zinc-800 bg-zinc-900/50 p-16 text-center text-zinc-400 font-mono text-xs rounded-none flex items-center justify-center gap-3 shadow-none">
-          <Loader2 className="w-5 h-5 text-semesta animate-spin" />
-          <span>Memuat data karya dari database Firestore...</span>
-        </div>
+        <Card>
+          <CardContent className="space-y-4 py-10">
+            <Skeleton className="h-8 w-1/2" />
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-28 w-full" />
+          </CardContent>
+        </Card>
       ) : (
         <form onSubmit={handleSave} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Kolom Kiri: Data Utama */}
           <div className="lg:col-span-2 space-y-6">
-            {/* Judul Karya */}
-            <div className="bg-zinc-900 border border-zinc-800 p-5 rounded-none shadow-none space-y-4">
-              <div>
-                <label className="block text-xs font-mono font-semibold text-zinc-300 mb-1.5">
-                  Judul Karya *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formData.title}
-                  onChange={handleTitleChange}
-                  placeholder="Contoh: Website E-Commerce TokoSaya"
-                  className="w-full bg-zinc-950 border border-zinc-700 focus:border-semesta text-white px-3.5 py-2.5 text-sm rounded-none outline-none transition-colors shadow-none placeholder:text-zinc-600"
-                />
-              </div>
-
-              {/* Slug URL */}
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-mono font-semibold text-zinc-300">
-                    Slug URL (Document ID) *
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setAutoSlug(!autoSlug)}
-                    className="text-[11px] font-mono text-semesta hover:underline"
-                  >
-                    {autoSlug ? '🔒 Kunci Slug' : '⚡ Otomatis dari Judul'}
-                  </button>
-                </div>
-                <div className="flex items-center bg-zinc-950 border border-zinc-700 px-3 py-2 text-xs font-mono text-zinc-400 rounded-none shadow-none">
-                  <span className="text-zinc-600 mr-1">projects/</span>
-                  <input
-                    type="text"
+            <Card>
+              <CardContent className="space-y-4">
+                <FormField label="Judul Karya" htmlFor="karya-title" required>
+                  <Input
+                    id="karya-title"
                     required
-                    disabled={autoSlug}
-                    value={formData.slug}
-                    onChange={(e) =>
-                      setFormData((prev) => ({ ...prev, slug: slugify(e.target.value) }))
-                    }
-                    placeholder="website-e-commerce-tokosaya"
-                    className="bg-transparent text-white w-full outline-none disabled:opacity-75"
+                    value={formData.title}
+                    onChange={handleTitleChange}
+                    placeholder="Contoh: Website E-Commerce TokoSaya"
                   />
-                </div>
-              </div>
+                </FormField>
 
-              {/* Deskripsi Singkat */}
-              <div>
-                <label className="block text-xs font-mono font-semibold text-zinc-300 mb-1.5">
-                  Deskripsi / Excerpt Ringkas *
-                </label>
-                <textarea
-                  required
-                  rows={4}
-                  value={formData.excerpt}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, excerpt: e.target.value }))}
-                  placeholder="Deskripsikan fitur utama, tantangan, atau pencapaian dari proyek ini..."
-                  className="w-full bg-zinc-950 border border-zinc-700 focus:border-semesta text-white p-3 text-xs sm:text-sm rounded-none outline-none transition-colors shadow-none placeholder:text-zinc-600"
-                />
-              </div>
-            </div>
+                {/* Slug URL */}
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <label
+                      htmlFor="karya-slug"
+                      className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-200"
+                    >
+                      Slug URL (Document ID) <span className="text-red-500">*</span>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setAutoSlug(!autoSlug)}
+                      className="text-[11px] font-mono text-semesta hover:underline cursor-pointer"
+                    >
+                      {autoSlug ? 'Kunci Slug' : 'Otomatis dari Judul'}
+                    </button>
+                  </div>
+                  <div className="flex items-center bg-zinc-950 border border-zinc-800 px-3 h-10 text-xs font-mono text-zinc-400 rounded-none">
+                    <span className="text-zinc-600 mr-1">projects/</span>
+                    <input
+                      id="karya-slug"
+                      type="text"
+                      required
+                      disabled={autoSlug}
+                      value={formData.slug}
+                      onChange={(e) =>
+                        setFormData((prev) => ({ ...prev, slug: slugify(e.target.value) }))
+                      }
+                      placeholder="website-e-commerce-tokosaya"
+                      className="bg-transparent text-white w-full outline-none disabled:opacity-75"
+                    />
+                  </div>
+                </div>
+
+                <FormField label="Deskripsi / Excerpt Ringkas" htmlFor="karya-excerpt" required>
+                  <Textarea
+                    id="karya-excerpt"
+                    required
+                    rows={4}
+                    value={formData.excerpt}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, excerpt: e.target.value }))}
+                    placeholder="Deskripsikan fitur utama, tantangan, atau pencapaian dari proyek ini..."
+                    className="text-xs sm:text-sm"
+                  />
+                </FormField>
+              </CardContent>
+            </Card>
 
             {/* Link & Teknologi */}
-            <div className="bg-zinc-900 border border-zinc-800 p-5 rounded-none shadow-none space-y-4">
-              <h3 className="text-xs font-mono font-bold text-zinc-400 uppercase tracking-wider pb-2 border-b border-zinc-800">
-                Tautan & Teknologi
-              </h3>
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-xs font-mono uppercase tracking-wider text-zinc-400">
+                  Tautan &amp; Teknologi
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <FormField label="URL Live Demo (Opsional)">
+                    <Input
+                      type="url"
+                      value={formData.demoUrl}
+                      onChange={(e) => setFormData((prev) => ({ ...prev, demoUrl: e.target.value }))}
+                      placeholder="https://toko-saya.pages.dev"
+                      className="font-mono text-xs"
+                    />
+                  </FormField>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* URL Live Demo */}
-                <div>
-                  <label className="block text-xs font-mono font-semibold text-zinc-300 mb-1.5">
-                    URL Live Demo (Opsional)
-                  </label>
-                  <input
-                    type="url"
-                    value={formData.demoUrl}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, demoUrl: e.target.value }))}
-                    placeholder="https://toko-saya.pages.dev"
-                    className="w-full bg-zinc-950 border border-zinc-700 focus:border-semesta text-white px-3 py-2 text-xs font-mono rounded-none outline-none transition-colors shadow-none placeholder:text-zinc-600"
+                  <FormField label="URL Proyek / Repository (Opsional)">
+                    <Input
+                      type="url"
+                      value={formData.projectUrl}
+                      onChange={(e) =>
+                        setFormData((prev) => ({ ...prev, projectUrl: e.target.value }))
+                      }
+                      placeholder="https://github.com/..."
+                      className="font-mono text-xs"
+                    />
+                  </FormField>
+                </div>
+
+                <FormField label="Tech-Stack / Tools (Pisahkan dengan koma)">
+                  <Input
+                    value={formData.tags}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, tags: e.target.value }))}
+                    placeholder="React, Tailwind CSS, Vite, Cloudflare Pages"
+                    className="font-mono text-xs"
                   />
-                </div>
-
-                {/* URL Repository / Source Code */}
-                <div>
-                  <label className="block text-xs font-mono font-semibold text-zinc-300 mb-1.5">
-                    URL Proyek / Repository (Opsional)
-                  </label>
-                  <input
-                    type="url"
-                    value={formData.projectUrl}
-                    onChange={(e) =>
-                      setFormData((prev) => ({ ...prev, projectUrl: e.target.value }))
-                    }
-                    placeholder="https://github.com/..."
-                    className="w-full bg-zinc-950 border border-zinc-700 focus:border-semesta text-white px-3 py-2 text-xs font-mono rounded-none outline-none transition-colors shadow-none placeholder:text-zinc-600"
-                  />
-                </div>
-              </div>
-
-              {/* Tags / Tools */}
-              <div>
-                <label className="block text-xs font-mono font-semibold text-zinc-300 mb-1.5">
-                  Tech-Stack / Tools (Pisahkan dengan koma)
-                </label>
-                <input
-                  type="text"
-                  value={formData.tags}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, tags: e.target.value }))}
-                  placeholder="React, Tailwind CSS, Vite, Cloudflare Pages"
-                  className="w-full bg-zinc-950 border border-zinc-700 focus:border-semesta text-white px-3.5 py-2 text-xs font-mono rounded-none outline-none transition-colors shadow-none placeholder:text-zinc-600"
-                />
-                <div className="flex flex-wrap gap-1.5 mt-2">
-                  {formData.tags
-                    .split(',')
-                    .map((t) => t.trim())
-                    .filter(Boolean)
-                    .map((tag, i) => (
-                      <span
-                        key={i}
-                        className="bg-zinc-800 text-zinc-300 border border-zinc-700 text-[11px] font-mono px-2 py-0.5 rounded-none shadow-none"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                </div>
-              </div>
-            </div>
+                  <div className="flex flex-wrap gap-1.5 mt-2">
+                    {formData.tags
+                      .split(',')
+                      .map((t) => t.trim())
+                      .filter(Boolean)
+                      .map((tag, i) => (
+                        <Badge key={i} variant="neutral" size="sm">
+                          {tag}
+                        </Badge>
+                      ))}
+                  </div>
+                </FormField>
+              </CardContent>
+            </Card>
           </div>
 
           {/* Kolom Kanan: Pengaturan & Media */}
           <div className="space-y-6">
-            {/* Pengaturan Kategori & Tampilan */}
-            <div className="bg-zinc-900 border border-zinc-800 p-5 rounded-none shadow-none space-y-4">
-              <h3 className="text-xs font-mono font-bold text-zinc-400 uppercase tracking-wider pb-2 border-b border-zinc-800">
-                Kategori & Sorotan
-              </h3>
-
-              {/* Dropdown Kategori */}
-              <div>
-                <label className="block text-xs font-mono font-semibold text-zinc-300 mb-1.5">
-                  Kategori *
-                </label>
-                <select
-                  value={formData.category}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, category: e.target.value }))}
-                  className="w-full bg-zinc-950 border border-zinc-700 focus:border-semesta text-white px-3 py-2.5 text-xs font-mono rounded-none outline-none transition-colors shadow-none"
-                >
-                  {CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Badge Label Singkat */}
-              <div>
-                <label className="block text-xs font-mono font-semibold text-zinc-300 mb-1.5">
-                  Badge Label Singkat (Opsional)
-                </label>
-                <input
-                  type="text"
-                  value={formData.badge}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, badge: e.target.value }))}
-                  placeholder="Contoh: React + Cloudflare, Lomba Animasi"
-                  className="w-full bg-zinc-950 border border-zinc-700 focus:border-semesta text-white px-3 py-2 text-xs font-mono rounded-none outline-none transition-colors shadow-none placeholder:text-zinc-600"
-                />
-              </div>
-
-              {/* Urutan Tampilan (Order) */}
-              <div>
-                <label className="block text-xs font-mono font-semibold text-zinc-300 mb-1.5">
-                  Urutan Tampilan (Order)
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  max="999"
-                  value={formData.order}
-                  onChange={(e) =>
-                    setFormData((prev) => ({ ...prev, order: Number(e.target.value) || 1 }))
-                  }
-                  className="w-full bg-zinc-950 border border-zinc-700 focus:border-semesta text-white px-3 py-2 text-xs font-mono rounded-none outline-none transition-colors shadow-none"
-                />
-                <span className="text-[11px] text-zinc-500 font-mono block mt-1">
-                  Angka lebih kecil akan tampil lebih awal di galeri.
-                </span>
-              </div>
-
-              {/* Switch Featured (Karya Terpilih di Beranda) */}
-              <div className="pt-2 border-t border-zinc-800 space-y-3">
-                <label className="flex items-start gap-3 cursor-pointer group">
-                  <input
-                    type="checkbox"
-                    checked={formData.isFeatured}
-                    onChange={(e) =>
-                      setFormData((prev) => ({ ...prev, isFeatured: e.target.checked }))
-                    }
-                    className="mt-0.5 w-4 h-4 rounded-none accent-[#5b21b6] cursor-pointer"
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-xs font-mono uppercase tracking-wider text-zinc-400">
+                  Kategori &amp; Sorotan
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <FormField label="Kategori" required>
+                  <Select
+                    value={formData.category}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, category: e.target.value }))}
+                    options={CATEGORIES}
+                    className="font-mono text-xs"
                   />
-                  <div>
-                    <span className="text-xs font-mono font-bold text-white group-hover:text-amber-400 transition-colors flex items-center gap-1.5">
-                      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
-                      <span>Jadikan Karya Terpilih (Featured ⭐)</span>
-                    </span>
-                    <p className="text-[11px] text-zinc-500 font-mono mt-0.5 leading-relaxed">
-                      Karya ini akan langsung ditampilkan di bagian "Portfolio Showcase" pada halaman Beranda utama.
-                    </p>
-                  </div>
-                </label>
+                </FormField>
 
-                {/* Kolom Teks Label Bintang Dinamis */}
-                {formData.isFeatured && (
-                  <div className="pl-7 pt-1 space-y-1">
-                    <label className="block text-xs font-mono font-semibold text-zinc-300">
-                      Teks Label Bintang
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.featuredLabel}
-                      onChange={(e) =>
-                        setFormData((prev) => ({ ...prev, featuredLabel: e.target.value }))
+                <FormField label="Badge Label Singkat (Opsional)">
+                  <Input
+                    value={formData.badge}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, badge: e.target.value }))}
+                    placeholder="Contoh: React + Cloudflare, Lomba Animasi"
+                    className="font-mono text-xs"
+                  />
+                </FormField>
+
+                <FormField
+                  label="Urutan Tampilan (Order)"
+                  hint="Angka lebih kecil akan tampil lebih awal di galeri."
+                >
+                  <Input
+                    type="number"
+                    min="1"
+                    max="999"
+                    value={formData.order}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, order: Number(e.target.value) || 1 }))
+                    }
+                    className="font-mono text-xs"
+                  />
+                </FormField>
+
+                {/* Switch Featured */}
+                <div className="pt-3 border-t border-zinc-800 space-y-3">
+                  <div className="flex items-start gap-2.5">
+                    <Switch
+                      id="karya-featured"
+                      checked={formData.isFeatured}
+                      onChange={(checked) =>
+                        setFormData((prev) => ({ ...prev, isFeatured: checked }))
                       }
-                      placeholder="Terpilih (opsional, misal: Teratas, Unggulan, Juara)"
-                      className="w-full bg-zinc-950 border border-zinc-800 focus:border-semesta text-white px-3 py-2 text-xs font-mono rounded-none outline-none"
+                      label={
+                        <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-white">
+                          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
+                          <span>Jadikan Karya Terpilih (Featured)</span>
+                        </span>
+                      }
+                      description='Karya ini akan langsung ditampilkan di bagian "Portfolio Showcase" pada halaman Beranda utama.'
                     />
-                    <p className="text-[11px] text-zinc-500 font-mono">
-                      Jika dikosongkan, label bawaan yang tampil adalah <strong>"Terpilih"</strong>.
-                    </p>
                   </div>
-                )}
-              </div>
-            </div>
+
+                  {formData.isFeatured ? (
+                    <FormField
+                      label="Teks Label Bintang"
+                      hint='Jika dikosongkan, label bawaan yang tampil adalah "Terpilih".'
+                      className="pl-2"
+                    >
+                      <Input
+                        value={formData.featuredLabel}
+                        onChange={(e) =>
+                          setFormData((prev) => ({ ...prev, featuredLabel: e.target.value }))
+                        }
+                        placeholder="Terpilih (opsional, misal: Teratas, Unggulan, Juara)"
+                        className="font-mono text-xs"
+                      />
+                    </FormField>
+                  ) : null}
+                </div>
+              </CardContent>
+            </Card>
 
             {/* Cover Image Upload (Rumahweb CDN) */}
-            <div className="bg-zinc-900 border border-zinc-800 p-5 rounded-none shadow-none space-y-4">
-              <h3 className="text-xs font-mono font-bold text-zinc-400 uppercase tracking-wider pb-2 border-b border-zinc-800">
-                Cover Image Proyek
-              </h3>
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-xs font-mono uppercase tracking-wider text-zinc-400">
+                  Cover Image Proyek
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="aspect-video w-full bg-zinc-950 border border-zinc-800 rounded-none overflow-hidden relative flex items-center justify-center">
+                  {formData.coverImage ? (
+                    <img
+                      src={formData.coverImage}
+                      alt="Cover preview"
+                      className="w-full h-full object-cover rounded-none"
+                    />
+                  ) : (
+                    <div className="text-center p-4">
+                      <ImageIcon className="w-8 h-8 text-zinc-700 mx-auto mb-2" />
+                      <span className="text-[11px] font-mono text-zinc-500 block">
+                        Belum ada gambar cover
+                      </span>
+                    </div>
+                  )}
+                  {uploadingCover ? (
+                    <div className="absolute inset-0 bg-black/80 flex flex-col items-center justify-center text-white text-xs font-mono gap-2">
+                      <Loader2 className="w-6 h-6 animate-spin text-semesta" />
+                      <span>Mengunggah ke Rumahweb CDN...</span>
+                    </div>
+                  ) : null}
+                </div>
 
-              {/* Preview Cover */}
-              <div className="aspect-video w-full bg-zinc-950 border border-zinc-800 rounded-none overflow-hidden relative flex items-center justify-center shadow-none">
-                {formData.coverImage ? (
-                  <img
-                    src={formData.coverImage}
-                    alt="Cover preview"
-                    className="w-full h-full object-cover rounded-none"
-                  />
-                ) : (
-                  <div className="text-center p-4">
-                    <ImageIcon className="w-8 h-8 text-zinc-700 mx-auto mb-2" />
-                    <span className="text-[11px] font-mono text-zinc-500 block">
-                      Belum ada gambar cover
-                    </span>
-                  </div>
-                )}
-                {uploadingCover && (
-                  <div className="absolute inset-0 bg-black/80 flex flex-col items-center justify-center text-white text-xs font-mono gap-2">
-                    <Loader2 className="w-6 h-6 animate-spin text-semesta" />
-                    <span>Mengunggah ke Rumahweb CDN...</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Upload Button */}
-              <div>
-                <label className="block w-full cursor-pointer">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    disabled={uploadingCover}
-                    onChange={handleCoverUpload}
-                    className="hidden"
-                  />
-                  <div className="w-full py-2.5 px-3 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-mono font-semibold rounded-none border border-zinc-700 hover:border-semesta transition-colors flex items-center justify-center gap-2 shadow-none cursor-pointer">
-                    <Upload className="w-3.5 h-3.5 text-semesta" />
-                    <span>Unggah Gambar via CDN</span>
-                  </div>
-                </label>
-              </div>
-
-              {/* Manual URL Input */}
-              <div>
-                <label className="block text-[11px] font-mono text-zinc-400 mb-1">
-                  Atau masukkan URL gambar langsung:
-                </label>
-                <input
-                  type="url"
-                  value={formData.coverImage}
-                  onChange={(e) =>
-                    setFormData((prev) => ({ ...prev, coverImage: e.target.value }))
-                  }
-                  placeholder="https://res.cloudinary.com/... atau https://cdn.sumestawsome.xyz/..."
-                  className="w-full bg-zinc-950 border border-zinc-700 focus:border-semesta text-white px-2.5 py-1.5 text-xs font-mono rounded-none outline-none transition-colors shadow-none placeholder:text-zinc-600"
+                <FileDropzone
+                  accept="image/*"
+                  disabled={uploadingCover}
+                  onChange={(file) => {
+                    if (file) handleCoverUpload(file);
+                  }}
+                  label={uploadingCover ? 'Sedang mengunggah...' : 'Unggah Gambar via CDN'}
+                  hint="Mendukung PNG, JPG, WebP"
                 />
-              </div>
-            </div>
+
+                <FormField label="Atau masukkan URL gambar langsung">
+                  <Input
+                    type="url"
+                    value={formData.coverImage}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, coverImage: e.target.value }))
+                    }
+                    placeholder="https://res.cloudinary.com/... atau https://cdn.sumestawsome.xyz/..."
+                    className="font-mono text-xs"
+                  />
+                </FormField>
+              </CardContent>
+            </Card>
           </div>
         </form>
       )}
 
       {/* Modal Impor JSON Cepat */}
-      {importModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-zinc-900 border border-zinc-800 w-full max-w-xl p-6 rounded-none shadow-none space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
-              <div className="flex items-center gap-2 text-white font-mono font-bold text-sm">
-                <FileJson className="w-4 h-4 text-semesta" />
-                <span>Impor Cepat Data Karya dari JSON</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setImportModalOpen(false)}
-                className="p-1 text-zinc-400 hover:text-white"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+      <Modal
+        isOpen={importModalOpen}
+        onClose={() => setImportModalOpen(false)}
+        title="Impor Cepat Data Karya dari JSON"
+        size="lg"
+        footer={
+          <>
+            <Button
+              variant="ghost"
+              onClick={() => setImportModalOpen(false)}
+              className="font-mono border border-zinc-700"
+            >
+              Batal
+            </Button>
+            <Button
+              variant="primary"
+              leftIcon={<Zap className="w-3.5 h-3.5" />}
+              onClick={handleApplyJsonImport}
+              className="font-mono"
+            >
+              Terapkan ke Form
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <Text variant="mono" className="text-zinc-400 text-xs">
+            Tempelkan cuplikan raw JSON objek karya (misalnya dari karya.json atau dokumen Firestore). Field seperti judul, slug, kategori, badge, deskripsi, dan tags akan otomatis terpetakan ke formulir.
+          </Text>
 
-            <p className="text-xs text-zinc-400 font-mono leading-relaxed">
-              Tempelkan cuplikan raw JSON objek karya (misalnya dari <code className="text-zinc-200">karya.json</code> atau dokumen Firestore). Field seperti judul, slug, kategori, badge, deskripsi, dan tags akan otomatis terpetakan ke formulir.
-            </p>
+          <Textarea
+            rows={8}
+            value={jsonInput}
+            onChange={(e) => setJsonInput(e.target.value)}
+            placeholder='{\n  "title": "Website Baru",\n  "category": "Web Development",\n  "badge": "React + Vite",\n  "desc": "Ringkasan proyek...",\n  "tools": ["React", "Tailwind"]\n}'
+            className="font-mono text-xs"
+          />
 
-            <textarea
-              rows={8}
-              value={jsonInput}
-              onChange={(e) => setJsonInput(e.target.value)}
-              placeholder='{\n  "title": "Website Baru",\n  "category": "Web Development",\n  "badge": "React + Vite",\n  "desc": "Ringkasan proyek...",\n  "tools": ["React", "Tailwind"]\n}'
-              className="w-full bg-zinc-950 border border-zinc-800 focus:border-semesta text-zinc-200 p-3 font-mono text-xs rounded-none outline-none shadow-none"
-            />
-
-            {jsonError && (
-              <div className="text-red-400 text-xs font-mono bg-red-950/40 p-2.5 border border-red-500/30 rounded-none">
-                {jsonError}
-              </div>
-            )}
-
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setImportModalOpen(false)}
-                className="px-4 py-2 text-xs font-mono text-zinc-400 hover:text-white bg-zinc-800 rounded-none shadow-none"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                onClick={handleApplyJsonImport}
-                className="px-4 py-2 text-xs font-mono font-bold text-white bg-semesta hover:bg-semesta/90 rounded-none shadow-none flex items-center gap-1.5"
-              >
-                <Zap className="w-3.5 h-3.5" />
-                <span>Terapkan ke Form</span>
-              </button>
-            </div>
-          </div>
+          {jsonError ? (
+            <Alert variant="danger" className="font-mono text-xs">
+              {jsonError}
+            </Alert>
+          ) : null}
         </div>
-      )}
+      </Modal>
     </AdminLayout>
   );
 }

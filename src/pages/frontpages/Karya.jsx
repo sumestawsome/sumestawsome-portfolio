@@ -12,7 +12,17 @@ import { db, isFirebaseConfigured } from '../../lib/firebase';
 import { updateMetaTags } from '../../utils/seo';
 import karyaData from '../../data/karya.json';
 import PageHeader from '../../components/PageHeader';
-import { Loader2, Star, FolderGit2 } from 'lucide-react';
+import { Star, FolderGit2, Search } from 'lucide-react';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Heading,
+  Input,
+  Skeleton,
+  Text,
+} from '@/components/ui';
 
 const PAGE_SIZE = 9;
 
@@ -55,6 +65,7 @@ function GridIcon({ className = 'w-4 h-4' }) {
 
 export default function Karya({ onNavigate }) {
   const [selectedCategory, setSelectedCategory] = useState('Semua');
+  const [searchQuery, setSearchQuery] = useState('');
   const [projects, setProjects] = useState([]);
   const [lastVisibleDoc, setLastVisibleDoc] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -97,10 +108,9 @@ export default function Karya({ onNavigate }) {
     setLastVisibleDoc(null);
 
     if (!isFirebaseConfigured || !db) {
-      // Fallback lokal jika Firestore offline
       setIsUsingFallback(true);
-      const filtered = cat === 'Semua' 
-        ? karyaData 
+      const filtered = cat === 'Semua'
+        ? karyaData
         : karyaData.filter((k) => k.category === cat);
       setProjects(filtered.slice(0, PAGE_SIZE));
       setLocalOffset(PAGE_SIZE);
@@ -137,7 +147,6 @@ export default function Karya({ onNavigate }) {
         setHasMore(snap.docs.length === PAGE_SIZE);
         setIsUsingFallback(false);
       } else {
-        // Jika koleksi Firestore belum terisi atau kategori kosong
         setProjects([]);
         setLastVisibleDoc(null);
         setHasMore(false);
@@ -145,8 +154,8 @@ export default function Karya({ onNavigate }) {
     } catch (err) {
       console.warn('[Karya] Gagal memuat proyek dari Firestore, menggunakan data lokal:', err);
       setIsUsingFallback(true);
-      const filtered = cat === 'Semua' 
-        ? karyaData 
+      const filtered = cat === 'Semua'
+        ? karyaData
         : karyaData.filter((k) => k.category === cat);
       setProjects(filtered.slice(0, PAGE_SIZE));
       setLocalOffset(PAGE_SIZE);
@@ -160,7 +169,7 @@ export default function Karya({ onNavigate }) {
     const cleanup = updateMetaTags({
       title: 'Galeri Karya & Portofolio Rekayasa Web | Sumestawsome',
       description:
-        'Eksplorasi pilihan proyek rekayasa web modern, perancangan antarmuka visual, dan multimedia kreatif dari Putu Agus Sumerta (sumestawsome).',
+        'Eksplorasi pilihan proyek rekayasa web modern, perancangan antarmuka pengguna, dan multimedia kreatif dari Putu Agus Sumerta (sumestawsome).',
       canonical: 'https://sumestawsome.xyz/karya',
       ogImage:
         'https://res.cloudinary.com/dtjbo9dba/image/upload/v1791253452/Screenshot_2026-10-06_102344_sx1sey.png',
@@ -170,7 +179,9 @@ export default function Karya({ onNavigate }) {
   }, []);
 
   useEffect(() => {
-    fetchInitialProjects(selectedCategory);
+    Promise.resolve().then(() => {
+      fetchInitialProjects(selectedCategory);
+    });
   }, [selectedCategory, fetchInitialProjects]);
 
   // Muat batch berikutnya (Pagination dengan startAfter)
@@ -180,9 +191,8 @@ export default function Karya({ onNavigate }) {
     setLoadingMore(true);
 
     if (isUsingFallback) {
-      // Pagination data lokal
-      const filtered = selectedCategory === 'Semua' 
-        ? karyaData 
+      const filtered = selectedCategory === 'Semua'
+        ? karyaData
         : karyaData.filter((k) => k.category === selectedCategory);
       const nextBatch = filtered.slice(localOffset, localOffset + PAGE_SIZE);
       setProjects((prev) => [...prev, ...nextBatch]);
@@ -240,10 +250,20 @@ export default function Karya({ onNavigate }) {
     }
   };
 
+  const visibleProjects = searchQuery.trim()
+    ? projects.filter((p) => {
+        const q = searchQuery.toLowerCase();
+        return (
+          (p.title || '').toLowerCase().includes(q) ||
+          (p.desc || '').toLowerCase().includes(q) ||
+          (Array.isArray(p.tools) && p.tools.some((t) => t.toLowerCase().includes(q)))
+        );
+      })
+    : projects;
+
   return (
     <div className="min-h-screen bg-slate-100 pt-6 md:pt-8 pb-16 md:pb-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Page Header */}
         <PageHeader
           onNavigate={onNavigate}
           badgeText="KATALOG PORTOFOLIO"
@@ -252,63 +272,66 @@ export default function Karya({ onNavigate }) {
           subtitle="Eksplorasi pilihan dalam pengembangan web modern, perancangan antarmuka pengguna, dan identitas visual berbasis standar industri."
         />
 
-        {/* Filter Kategori */}
-        <div className="flex flex-wrap items-center gap-2 mb-8">
-          {categories.map((cat) => {
-            const isActive = selectedCategory === cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-none border transition-colors shadow-none ${
-                  isActive
-                    ? 'bg-semesta text-white border-semesta'
-                    : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
-                }`}
-              >
-                {cat}
-              </button>
-            );
-          })}
+        {/* Filter Kategori & Pencarian */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+          <div className="flex flex-wrap items-center gap-2">
+            {categories.map((cat) => {
+              const isActive = selectedCategory === cat;
+              return (
+                <Button
+                  key={cat}
+                  size="sm"
+                  variant={isActive ? 'primary' : 'white'}
+                  onClick={() => setSelectedCategory(cat)}
+                >
+                  {cat}
+                </Button>
+              );
+            })}
+          </div>
+
+          <div className="w-full md:w-72">
+            <Input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Cari judul atau teknologi..."
+              leftIcon={<Search className="w-4 h-4" />}
+            />
+          </div>
         </div>
 
         {/* Loading State Skeleton */}
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3, 4, 5, 6].map((n) => (
-              <div
-                key={n}
-                className="bg-white border border-slate-200 p-4 rounded-none flex flex-col justify-between animate-pulse"
-              >
+              <Card key={n} className="p-4 flex flex-col justify-between space-y-4">
                 <div>
-                  <div className="aspect-video w-full bg-slate-200 rounded-none mb-4" />
-                  <div className="h-4 bg-slate-200 rounded-none w-1/4 mb-3" />
-                  <div className="h-6 bg-slate-200 rounded-none w-3/4 mb-3" />
-                  <div className="h-12 bg-slate-200 rounded-none w-full mb-4" />
+                  <Skeleton className="aspect-video w-full mb-4" />
+                  <Skeleton className="h-4 w-1/4 mb-3" />
+                  <Skeleton className="h-6 w-3/4 mb-3" />
+                  <Skeleton className="h-12 w-full mb-4" />
                   <div className="flex gap-2">
-                    <div className="h-5 bg-slate-200 rounded-none w-16" />
-                    <div className="h-5 bg-slate-200 rounded-none w-20" />
+                    <Skeleton className="h-5 w-16" />
+                    <Skeleton className="h-5 w-20" />
                   </div>
                 </div>
-                <div className="pt-4 mt-4 border-t border-slate-100 flex justify-end">
-                  <div className="h-8 bg-slate-200 rounded-none w-28" />
+                <div className="pt-4 border-t border-zinc-100 flex justify-end">
+                  <Skeleton className="h-8 w-28" />
                 </div>
-              </div>
+              </Card>
             ))}
           </div>
         ) : (
           <>
-            {/* Grid Responsif 3x3 */}
+            {/* Grid Responsif */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {projects.map((project) => (
-                <div
+              {visibleProjects.map((project) => (
+                <Card
                   key={project.id || project.slug}
-                  className="bg-white border border-slate-200 p-4 rounded-none flex flex-col justify-between hover:border-slate-400 transition shadow-none group"
+                  className="p-4 flex flex-col justify-between hover:border-zinc-400 transition-colors group"
                 >
                   <div>
-                    {/* Thumbnail 16:9 */}
-                    <div className="aspect-video w-full overflow-hidden rounded-none bg-slate-100 relative border border-slate-200/80 mb-4">
+                    <div className="aspect-video w-full overflow-hidden rounded-none bg-zinc-100 relative border border-zinc-200 mb-4">
                       {project.thumbnail ? (
                         <img
                           src={project.thumbnail}
@@ -317,103 +340,101 @@ export default function Karya({ onNavigate }) {
                           loading="lazy"
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-slate-400 font-mono text-xs">
+                        <div className="w-full h-full flex items-center justify-center text-zinc-400 font-mono text-xs">
                           <FolderGit2 className="w-8 h-8 opacity-40 mb-1" />
                         </div>
                       )}
                     </div>
 
-                    {/* Badge Kategori & Bintang */}
-                    <div className="flex items-center justify-between mb-1.5">
+                    <div className="flex items-center justify-between mb-1.5 gap-2">
                       <span className="text-xs font-mono font-semibold text-semesta uppercase tracking-wider">
                         {project.category}
                       </span>
-                      {project.isFeatured && (
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-amber-700 bg-amber-50 px-2 py-0.5 border border-amber-200 rounded-none shadow-none">
-                          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500 shrink-0" />
-                          <span>{project.featuredLabel || "Terpilih"}</span>
-                        </span>
-                      )}
+                      {project.isFeatured ? (
+                        <Badge
+                          variant="warning"
+                          size="sm"
+                          icon={<Star className="w-3 h-3 fill-amber-500 text-amber-600 shrink-0" />}
+                        >
+                          {project.featuredLabel || 'Terpilih'}
+                        </Badge>
+                      ) : null}
                     </div>
 
-                    {/* Judul Proyek */}
-                    <h3 className="text-[17px] font-bold text-slate-900 leading-snug mb-2">
+                    <Heading as="h3" className="text-[17px] leading-snug mb-2">
                       {project.title}
-                    </h3>
+                    </Heading>
 
-                    {/* Deskripsi Singkat */}
-                    <p className="text-[13px] sm:text-[14px] text-slate-600 leading-relaxed mb-4 line-clamp-3">
+                    <Text variant="muted" className="text-[13px] sm:text-[14px] mb-4 line-clamp-3">
                       {project.desc}
-                    </p>
+                    </Text>
 
-                    {/* Tools / Alat */}
                     <div className="flex flex-wrap gap-1.5 mb-5">
                       {project.tools.map((tool, idx) => (
-                        <span
-                          key={idx}
-                          className="bg-slate-100 text-slate-700 text-xs px-2 py-1 rounded-none border border-slate-200 font-mono"
-                        >
+                        <Badge key={idx} variant="neutral" size="sm" className="normal-case tracking-normal">
                           {tool}
-                        </span>
+                        </Badge>
                       ))}
                     </div>
                   </div>
 
-                  {/* Tombol Aksi di Kanan Bawah */}
-                  <div className="pt-3 border-t border-slate-100 flex items-center justify-end">
+                  <div className="pt-3 border-t border-zinc-100 flex items-center justify-end">
                     <a
                       href={project.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="bg-semesta hover:opacity-90 text-white text-xs font-semibold px-3.5 py-2 rounded-none inline-flex items-center gap-1.5 transition shadow-none"
+                      className="bg-semesta hover:bg-semesta/90 text-white text-xs font-semibold px-3.5 py-2 rounded-none inline-flex items-center gap-1.5 transition-colors shadow-none"
                     >
                       <span>Lihat Proyek</span>
                       <ExternalLinkIcon className="w-3.5 h-3.5" />
                     </a>
                   </div>
-                </div>
+                </Card>
               ))}
             </div>
 
             {/* Empty State */}
-            {projects.length === 0 && (
-              <div className="bg-white border border-slate-200 p-12 text-center rounded-none my-8 shadow-none">
-                <FolderGit2 className="w-10 h-10 text-slate-400 mx-auto mb-3" />
-                <h4 className="text-slate-900 font-bold text-base mb-1">
-                  Belum Ada Proyek
-                </h4>
-                <p className="text-slate-600 font-normal text-sm max-w-sm mx-auto">
-                  Tidak ada proyek yang ditemukan untuk kategori "{selectedCategory}".
-                </p>
-              </div>
-            )}
+            {visibleProjects.length === 0 ? (
+              <EmptyState
+                icon={<FolderGit2 className="w-6 h-6" />}
+                title="Belum Ada Proyek"
+                description={
+                  searchQuery
+                    ? `Tidak ada proyek yang cocok dengan pencarian "${searchQuery}".`
+                    : `Tidak ada proyek yang ditemukan untuk kategori "${selectedCategory}".`
+                }
+                action={
+                  searchQuery ? (
+                    <Button variant="outline" size="sm" onClick={() => setSearchQuery('')}>
+                      Reset Pencarian
+                    </Button>
+                  ) : null
+                }
+                className="my-8 bg-white"
+              />
+            ) : null}
 
             {/* Load More Pagination Button */}
-            {projects.length > 0 && (
+            {visibleProjects.length > 0 && !searchQuery.trim() ? (
               <div className="mt-12 text-center">
                 {hasMore ? (
-                  <button
-                    type="button"
+                  <Button
+                    variant="white"
+                    size="lg"
+                    loading={loadingMore}
                     onClick={handleLoadMore}
-                    disabled={loadingMore}
-                    className="inline-flex items-center justify-center gap-2 px-8 py-3 bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-sm font-semibold rounded-none transition-colors shadow-none disabled:opacity-50 cursor-pointer"
                   >
-                    {loadingMore ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin text-semesta" />
-                        <span>Memuat Karya Berikutnya...</span>
-                      </>
-                    ) : (
-                      <span>Muat Lebih Banyak ({PAGE_SIZE} Karya)</span>
-                    )}
-                  </button>
+                    {loadingMore
+                      ? 'Memuat Karya Berikutnya...'
+                      : `Muat Lebih Banyak (${PAGE_SIZE} Karya)`}
+                  </Button>
                 ) : (
-                  <p className="text-xs font-mono text-slate-500 uppercase tracking-wider">
+                  <Text variant="mono" className="text-xs text-zinc-500 uppercase tracking-wider">
                     Menampilkan seluruh {projects.length} karya dalam kategori ini
-                  </p>
+                  </Text>
                 )}
               </div>
-            )}
+            ) : null}
           </>
         )}
       </div>

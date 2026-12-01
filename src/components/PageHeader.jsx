@@ -1,3 +1,5 @@
+import { Badge, Heading, Text } from '@/components/ui';
+
 export default function PageHeader({
   backLink = '/',
   backText = 'Kembali ke Beranda',
@@ -22,30 +24,29 @@ export default function PageHeader({
         <a
           href={backLink}
           onClick={handleBack}
-          className="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition rounded-none shadow-xs"
+          className="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold text-zinc-700 bg-white border border-zinc-200 hover:bg-zinc-100 transition-colors rounded-none shadow-none"
         >
-          <span>←</span>
+          <span>&larr;</span>
           <span>{backText}</span>
         </a>
 
-        {badgeText && (
-          <div className="bg-semesta/10 text-semesta border border-semesta/20 text-[11px] font-bold px-2.5 py-1 tracking-wider uppercase inline-flex items-center gap-1.5 rounded-none font-mono">
-            {badgeIcon}
-            <span>{badgeText}</span>
-          </div>
-        )}
+        {badgeText ? (
+          <Badge variant="semesta" size="sm" icon={badgeIcon}>
+            {badgeText}
+          </Badge>
+        ) : null}
       </div>
 
       {/* Baris Bawah (Judul & Subtitle) */}
-      <div className="border-b border-slate-200 pb-6">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+      <div className="border-b border-zinc-200 pb-6">
+        <Heading as="h1" className="text-3xl sm:text-4xl font-extrabold text-slate-900">
           {title}
-        </h1>
-        {subtitle && (
-          <p className="text-sm sm:text-base text-slate-600 max-w-2xl mt-2 leading-relaxed">
+        </Heading>
+        {subtitle ? (
+          <Text variant="muted" className="text-sm sm:text-base max-w-2xl mt-2">
             {subtitle}
-          </p>
-        )}
+          </Text>
+        ) : null}
       </div>
     </div>
   );

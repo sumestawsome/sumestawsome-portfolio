@@ -18,18 +18,43 @@ import {
   Trash2,
   Eye,
   Star,
-  CheckCircle2,
   Clock,
-  AlertCircle,
   RefreshCw,
   Loader2,
   TrendingUp,
   Share2,
   Smartphone,
   Monitor,
+  FileText,
 } from 'lucide-react';
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  ConfirmDialog,
+  EmptyState,
+  Heading,
+  IconButton,
+  Input,
+  ProgressBar,
+  Skeleton,
+  StatCard,
+  StatusDot,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Text,
+  useToast,
+} from '@/components/ui';
 
 export default function AdminBlogList({ onNavigate = () => {} }) {
+  const toast = useToast();
   const [posts, setPosts] = useState([]);
   const [recentViews, setRecentViews] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -38,6 +63,7 @@ export default function AdminBlogList({ onNavigate = () => {} }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [actionLoadingId, setActionLoadingId] = useState(null);
   const [sortBy, setSortBy] = useState('latest'); // 'latest' | 'views'
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   const fetchArticles = async () => {
     setLoading(true);
@@ -93,8 +119,10 @@ export default function AdminBlogList({ onNavigate = () => {} }) {
   };
 
   useEffect(() => {
-    fetchArticles();
-    fetchRecentViews();
+    Promise.resolve().then(() => {
+      fetchArticles();
+      fetchRecentViews();
+    });
   }, []);
 
   const handleReload = () => {
@@ -117,8 +145,12 @@ export default function AdminBlogList({ onNavigate = () => {} }) {
           item.id === post.id ? { ...item, status: newStatus } : item
         )
       );
+      toast.success(
+        newStatus === 'published' ? 'Artikel Diterbitkan' : 'Artikel Dipindah ke Draft',
+        post.title
+      );
     } catch (err) {
-      alert('Gagal memperbarui status: ' + err.message);
+      toast.danger('Gagal Memperbarui Status', err.message);
     } finally {
       setActionLoadingId(null);
     }
@@ -139,27 +171,30 @@ export default function AdminBlogList({ onNavigate = () => {} }) {
           item.id === post.id ? { ...item, isFeatured: newFeatured } : item
         )
       );
+      toast.semesta(
+        newFeatured ? 'Ditandai Sebagai Unggulan' : 'Dihapus dari Unggulan',
+        post.title
+      );
     } catch (err) {
-      alert('Gagal memperbarui status unggulan: ' + err.message);
+      toast.danger('Gagal Memperbarui Unggulan', err.message);
     } finally {
       setActionLoadingId(null);
     }
   };
 
-  // Hapus artikel dengan konfirmasi
-  const handleDelete = async (post) => {
-    const confirmDelete = window.confirm(
-      `Apakah Anda yakin ingin menghapus artikel "${post.title}"?\nTindakan ini tidak dapat dibatalkan.`
-    );
-    if (!confirmDelete) return;
-
+  // Konfirmasi hapus artikel
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    const post = deleteTarget;
     setActionLoadingId(post.id);
     try {
       const docRef = doc(db, 'posts', post.slug || post.id);
       await deleteDoc(docRef);
       setPosts((prev) => prev.filter((item) => item.id !== post.id));
+      toast.success('Artikel Dihapus', `"${post.title}" telah dihapus permanen.`);
+      setDeleteTarget(null);
     } catch (err) {
-      alert('Gagal menghapus artikel: ' + err.message);
+      toast.danger('Gagal Menghapus Artikel', err.message);
     } finally {
       setActionLoadingId(null);
     }
@@ -237,415 +272,395 @@ export default function AdminBlogList({ onNavigate = () => {} }) {
       {/* Top Bar / Stats */}
       <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-800 pb-6">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white flex items-center gap-2">
+          <Heading as="h1" className="text-2xl sm:text-3xl">
             Manajemen Artikel Blog
-          </h1>
-          <p className="text-zinc-400 text-xs sm:text-sm mt-1 font-mono">
+          </Heading>
+          <Text variant="mono" className="mt-1 text-zinc-400">
             Kelola publikasi, status rilis, dan sorotan artikel sumestawsome.xyz.
-          </p>
+          </Text>
         </div>
 
-        <button
-          type="button"
+        <Button
+          variant="primary"
+          leftIcon={<Plus className="w-4 h-4" />}
           onClick={() => onNavigate('admin-blog-create')}
-          className="bg-semesta hover:bg-semesta/90 text-white font-semibold py-2.5 px-4 rounded-none text-xs sm:text-sm font-mono flex items-center justify-center gap-2 transition-colors self-start md:self-auto"
+          className="font-mono self-start md:self-auto"
         >
-          <Plus className="w-4 h-4" />
-          <span>Tambah Artikel Baru</span>
-        </button>
+          Tambah Artikel Baru
+        </Button>
       </div>
 
       {/* Metrics Row */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 mb-6">
-        <div className="bg-zinc-900 border border-zinc-800 p-4 rounded-none">
-          <span className="text-zinc-400 text-xs font-mono block">Total Artikel</span>
-          <span className="text-2xl font-bold text-white font-mono">{posts.length}</span>
-        </div>
-        <div className="bg-zinc-900 border border-zinc-800 p-4 rounded-none">
-          <span className="text-zinc-400 text-xs font-mono block">Published</span>
-          <span className="text-2xl font-bold text-emerald-400 font-mono">{totalPublished}</span>
-        </div>
-        <div className="bg-zinc-900 border border-zinc-800 p-4 rounded-none">
-          <span className="text-zinc-400 text-xs font-mono block">Draft</span>
-          <span className="text-2xl font-bold text-amber-400 font-mono">{totalDraft}</span>
-        </div>
-        <div className="bg-zinc-900 border border-zinc-800 p-4 rounded-none">
-          <span className="text-zinc-400 text-xs font-mono block">Unggulan</span>
-          <span className="text-2xl font-bold text-semesta font-mono">{totalFeatured}</span>
-        </div>
-        <div className="bg-zinc-900 border border-zinc-800 p-4 rounded-none">
-          <span className="text-zinc-400 text-xs font-mono block">Total Views</span>
-          <span className="text-2xl font-bold text-purple-400 font-mono">{totalViews}</span>
-        </div>
-        <div className="bg-zinc-900 border border-zinc-800 p-4 rounded-none">
-          <span className="text-zinc-400 text-xs font-mono block">Views 7 Hari</span>
-          <span className="text-2xl font-bold text-cyan-400 font-mono">{total7DayViews}</span>
-        </div>
+        <StatCard title="Total Artikel" value={posts.length} />
+        <StatCard title="Published" value={totalPublished} accent="emerald" />
+        <StatCard title="Draft" value={totalDraft} accent="amber" />
+        <StatCard title="Unggulan" value={totalFeatured} accent="semesta" />
+        <StatCard title="Total Views" value={totalViews} accent="semesta" />
+        <StatCard title="Views 7 Hari" value={total7DayViews} accent="cyan" />
       </div>
 
       {/* 2-Column Analytics Panel */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8">
         {/* Panel Kiri: Artikel Dikunjungi (7 Hari Terakhir) */}
-        <div className="bg-zinc-900 border border-zinc-800 p-5 rounded-none flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between pb-3 mb-4 border-b border-zinc-800">
-              <div className="flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-semesta" />
-                <h2 className="text-sm font-bold text-white font-mono uppercase tracking-wider">
-                  Artikel Dikunjungi (7 Hari Terakhir)
-                </h2>
-              </div>
-              <span className="text-[11px] font-mono text-zinc-500">
-                {total7DayViews} tayangan
-              </span>
+        <Card className="flex flex-col justify-between">
+          <CardHeader className="flex items-center justify-between py-3.5">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-semesta" />
+              <h2 className="text-xs sm:text-sm font-bold text-white font-mono uppercase tracking-wider">
+                Artikel Dikunjungi (7 Hari Terakhir)
+              </h2>
             </div>
-
+            <Badge variant="neutral" size="sm">
+              {total7DayViews} tayangan
+            </Badge>
+          </CardHeader>
+          <CardContent>
             {loadingViews ? (
-              <div className="py-8 text-center text-zinc-500 font-mono text-xs flex items-center justify-center gap-2">
-                <Loader2 className="w-4 h-4 animate-spin text-semesta" />
-                <span>Memuat statistik 7 hari...</span>
+              <div className="py-6 space-y-3">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-4/5" />
+                <Skeleton className="h-4 w-3/4" />
               </div>
             ) : topArticles7Days.length === 0 ? (
               <div className="py-8 text-center text-zinc-500 font-mono text-xs">
                 Belum ada riwayat kunjungan dalam 7 hari terakhir.
               </div>
             ) : (
-              <div className="space-y-3.5">
-                {topArticles7Days.map((item, idx) => {
-                  const widthPct = Math.round((item.count / maxArticleViews) * 100);
-                  return (
-                    <div key={item.key || idx} className="space-y-1">
-                      <div className="flex items-center justify-between gap-2 text-xs">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="font-mono text-zinc-500 text-[11px] flex-shrink-0">
-                            #{idx + 1}
-                          </span>
-                          <span className="text-zinc-200 font-medium truncate" title={item.title}>
-                            {item.title}
-                          </span>
-                          <span className="font-mono text-[10px] px-1.5 py-0.5 bg-zinc-800 text-zinc-400 border border-zinc-700 rounded-none flex-shrink-0 hidden sm:inline-block">
-                            {item.category}
-                          </span>
-                        </div>
-                        <span className="font-mono text-semesta font-bold text-xs flex-shrink-0">
-                          {item.count} view{item.count > 1 ? 's' : ''}
+              <div className="space-y-4">
+                {topArticles7Days.map((item, idx) => (
+                  <div key={item.key || idx} className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="font-mono text-zinc-500 text-[11px] flex-shrink-0">
+                          #{idx + 1}
                         </span>
+                        <span className="text-zinc-200 font-medium truncate" title={item.title}>
+                          {item.title}
+                        </span>
+                        <Badge variant="neutral" size="sm" className="hidden sm:inline-flex shrink-0">
+                          {item.category}
+                        </Badge>
                       </div>
-                      <div className="h-1.5 w-full bg-zinc-800 rounded-none overflow-hidden">
-                        <div
-                          className="h-full bg-semesta transition-all duration-500"
-                          style={{ width: `${Math.max(widthPct, 4)}%` }}
-                        />
-                      </div>
+                      <span className="font-mono text-purple-300 font-bold text-xs flex-shrink-0">
+                        {item.count} view{item.count > 1 ? 's' : ''}
+                      </span>
                     </div>
-                  );
-                })}
+                    <ProgressBar
+                      value={item.count}
+                      max={maxArticleViews}
+                      color="semesta"
+                      size="sm"
+                    />
+                  </div>
+                ))}
               </div>
             )}
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
         {/* Panel Kanan: Platform Asal Pengunjung (7 Hari Terakhir) */}
-        <div className="bg-zinc-900 border border-zinc-800 p-5 rounded-none flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between pb-3 mb-4 border-b border-zinc-800">
-              <div className="flex items-center gap-2">
-                <Share2 className="w-4 h-4 text-cyan-400" />
-                <h2 className="text-sm font-bold text-white font-mono uppercase tracking-wider">
-                  Platform Asal Pengunjung (7 Hari Terakhir)
-                </h2>
-              </div>
-              <span className="text-[11px] font-mono text-zinc-500">
-                {platforms7Days.length} platform
-              </span>
+        <Card className="flex flex-col justify-between">
+          <CardHeader className="flex items-center justify-between py-3.5">
+            <div className="flex items-center gap-2">
+              <Share2 className="w-4 h-4 text-cyan-400" />
+              <h2 className="text-xs sm:text-sm font-bold text-white font-mono uppercase tracking-wider">
+                Platform Asal Pengunjung (7 Hari Terakhir)
+              </h2>
             </div>
-
+            <Badge variant="neutral" size="sm">
+              {platforms7Days.length} platform
+            </Badge>
+          </CardHeader>
+          <CardContent className="flex-1 flex flex-col justify-between">
             {loadingViews ? (
-              <div className="py-8 text-center text-zinc-500 font-mono text-xs flex items-center justify-center gap-2">
-                <Loader2 className="w-4 h-4 animate-spin text-cyan-400" />
-                <span>Memuat data platform...</span>
+              <div className="py-6 space-y-3">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-4 w-2/3" />
               </div>
             ) : platforms7Days.length === 0 ? (
               <div className="py-8 text-center text-zinc-500 font-mono text-xs">
                 Belum ada data sumber lalu lintas tercatat.
               </div>
             ) : (
-              <div className="space-y-3">
-                {platforms7Days.map((item, idx) => {
-                  const widthPct = Math.round((item.count / maxPlatformViews) * 100);
-                  return (
-                    <div key={item.name || idx} className="space-y-1">
-                      <div className="flex items-center justify-between text-xs font-mono">
-                        <span className="text-zinc-200">{item.name}</span>
-                        <span className="text-zinc-400">
-                          <strong className="text-white font-bold">{item.count}</strong> ({item.pct}%)
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full bg-zinc-800 rounded-none overflow-hidden">
-                        <div
-                          className="h-full bg-cyan-500 transition-all duration-500"
-                          style={{ width: `${Math.max(widthPct, 4)}%` }}
-                        />
-                      </div>
+              <div className="space-y-3.5">
+                {platforms7Days.map((item, idx) => (
+                  <div key={item.name || idx} className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs font-mono">
+                      <span className="text-zinc-200">{item.name}</span>
+                      <span className="text-zinc-400">
+                        <strong className="text-white font-bold">{item.count}</strong> ({item.pct}%)
+                      </span>
                     </div>
-                  );
-                })}
+                    <ProgressBar
+                      value={item.count}
+                      max={maxPlatformViews}
+                      color="emerald"
+                      size="sm"
+                    />
+                  </div>
+                ))}
               </div>
             )}
-          </div>
 
-          {/* Rasio Perangkat: Mobile vs Desktop */}
-          <div className="border-t border-zinc-800 pt-3 mt-4 flex items-center justify-between text-xs font-mono text-zinc-400">
-            <span className="text-zinc-500">Rasio Perangkat:</span>
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-1.5" title="Kunjungan dari perangkat Mobile">
-                <Smartphone className="w-3.5 h-3.5 text-semesta" />
-                <span>Mobile: <strong className="text-zinc-200">{mobileViewsCount}</strong> ({mobilePct}%)</span>
-              </div>
-              <div className="flex items-center gap-1.5" title="Kunjungan dari perangkat Desktop">
-                <Monitor className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Desktop: <strong className="text-zinc-200">{desktopViewsCount}</strong> ({desktopPct}%)</span>
+            {/* Rasio Perangkat: Mobile vs Desktop */}
+            <div className="border-t border-zinc-800 pt-3.5 mt-5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-zinc-400">
+              <span className="text-zinc-500">Rasio Perangkat:</span>
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-1.5" title="Kunjungan dari perangkat Mobile">
+                  <Smartphone className="w-3.5 h-3.5 text-semesta" />
+                  <span>Mobile: <strong className="text-zinc-200">{mobileViewsCount}</strong> ({mobilePct}%)</span>
+                </div>
+                <div className="flex items-center gap-1.5" title="Kunjungan dari perangkat Desktop">
+                  <Monitor className="w-3.5 h-3.5 text-cyan-400" />
+                  <span>Desktop: <strong className="text-zinc-200">{desktopViewsCount}</strong> ({desktopPct}%)</span>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Search Bar & Sort Toggle */}
       <div className="mb-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-        <div className="flex-1 flex items-center gap-3 bg-zinc-900 border border-zinc-800 px-4 py-2.5 rounded-none">
-          <Search className="w-4 h-4 text-zinc-500" />
-          <input
-            type="text"
+        <div className="flex-1">
+          <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari berdasarkan judul, kategori, atau slug..."
-            className="bg-transparent text-zinc-100 text-xs sm:text-sm font-mono w-full outline-none placeholder:text-zinc-600"
+            leftIcon={<Search className="w-4 h-4" />}
+            rightIcon={
+              searchQuery ? (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="text-xs font-mono text-zinc-400 hover:text-white cursor-pointer"
+                >
+                  Reset
+                </button>
+              ) : null
+            }
+            className="font-mono text-xs sm:text-sm"
           />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              className="text-xs font-mono text-zinc-400 hover:text-white"
-            >
-              Reset
-            </button>
-          )}
         </div>
 
         {/* Sort Buttons */}
         <div className="flex items-center bg-zinc-900 border border-zinc-800 rounded-none p-1 gap-1 self-start sm:self-auto">
-          <button
-            type="button"
+          <Button
+            size="sm"
+            variant={sortBy === 'latest' ? 'primary' : 'ghost'}
+            leftIcon={<Clock className="w-3.5 h-3.5" />}
             onClick={() => setSortBy('latest')}
-            className={`px-3 py-1.5 text-xs font-mono rounded-none transition-colors flex items-center gap-1.5 ${
-              sortBy === 'latest'
-                ? 'bg-semesta text-white font-semibold'
-                : 'text-zinc-400 hover:text-white hover:bg-zinc-800'
-            }`}
+            className="font-mono"
           >
-            <Clock className="w-3.5 h-3.5" />
-            <span>Terbaru</span>
-          </button>
-          <button
-            type="button"
+            Terbaru
+          </Button>
+          <Button
+            size="sm"
+            variant={sortBy === 'views' ? 'primary' : 'ghost'}
+            leftIcon={<Eye className="w-3.5 h-3.5" />}
             onClick={() => setSortBy('views')}
-            className={`px-3 py-1.5 text-xs font-mono rounded-none transition-colors flex items-center gap-1.5 ${
-              sortBy === 'views'
-                ? 'bg-semesta text-white font-semibold'
-                : 'text-zinc-400 hover:text-white hover:bg-zinc-800'
-            }`}
+            className="font-mono"
           >
-            <Eye className="w-3.5 h-3.5" />
-            <span>Views Terbanyak</span>
-          </button>
+            Views Terbanyak
+          </Button>
         </div>
       </div>
 
       {/* Table Container */}
       {loading ? (
-        <div className="border border-zinc-800 bg-zinc-900/50 p-12 text-center text-zinc-400 font-mono text-xs rounded-none flex items-center justify-center gap-3">
-          <Loader2 className="w-5 h-5 text-semesta animate-spin" />
-          <span>Mengambil data artikel dari Firestore...</span>
-        </div>
+        <Card>
+          <CardContent className="space-y-3 py-8">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+          </CardContent>
+        </Card>
       ) : error ? (
-        <div className="border border-red-500/50 bg-red-950/20 p-6 text-center text-red-400 font-mono text-sm rounded-none">
-          <AlertCircle className="w-8 h-8 text-red-500 mx-auto mb-2" />
-          <p className="mb-4">{error}</p>
-          <button
-            type="button"
-            onClick={handleReload}
-            className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 text-xs font-bold font-mono rounded-none inline-flex items-center gap-1.5"
-          >
-            <RefreshCw className="w-3.5 h-3.5" /> Muat Ulang
-          </button>
-        </div>
+        <Alert variant="danger" title="Gagal Memuat Artikel">
+          <div className="space-y-3 mt-1">
+            <p className="font-mono text-xs">{error}</p>
+            <Button
+              variant="danger"
+              size="sm"
+              leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
+              onClick={handleReload}
+              className="font-mono"
+            >
+              Muat Ulang
+            </Button>
+          </div>
+        </Alert>
       ) : displayedPosts.length === 0 ? (
-        <div className="border border-zinc-800 bg-zinc-900 p-12 text-center rounded-none">
-          <p className="text-zinc-400 font-mono text-sm mb-4">
-            {searchQuery
+        <EmptyState
+          icon={<FileText className="w-6 h-6" />}
+          title={searchQuery ? 'Artikel Tidak Ditemukan' : 'Belum Ada Artikel'}
+          description={
+            searchQuery
               ? 'Tidak ada artikel yang cocok dengan pencarian Anda.'
-              : 'Belum ada artikel di database. Mulai dengan membuat artikel pertama!'}
-          </p>
-          <button
-            type="button"
-            onClick={() => onNavigate('admin-blog-create')}
-            className="bg-semesta hover:bg-semesta/90 text-white px-4 py-2 text-xs font-bold font-mono rounded-none inline-flex items-center gap-1.5"
-          >
-            <Plus className="w-4 h-4" /> Tambah Artikel
-          </button>
-        </div>
+              : 'Belum ada artikel di database. Mulai dengan membuat artikel pertama.'
+          }
+          action={
+            <Button
+              variant="primary"
+              size="sm"
+              leftIcon={<Plus className="w-4 h-4" />}
+              onClick={() => onNavigate('admin-blog-create')}
+              className="font-mono"
+            >
+              Tambah Artikel
+            </Button>
+          }
+        />
       ) : (
-        <div className="border border-zinc-800 bg-zinc-900 overflow-x-auto rounded-none">
-          <table className="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr className="border-b border-zinc-800 bg-zinc-950/60 font-mono text-zinc-400 text-xs">
-                <th className="p-4 font-semibold">Artikel</th>
-                <th className="p-4 font-semibold hidden md:table-cell">Kategori</th>
-                <th className="p-4 font-semibold">Status</th>
-                <th className="p-4 font-semibold text-center">Unggulan</th>
-                <th className="p-4 font-semibold text-center">Views</th>
-                <th className="p-4 font-semibold text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-800/80">
-              {displayedPosts.map((post) => {
-                const isItemLoading = actionLoadingId === post.id;
-                return (
-                  <tr
-                    key={post.id}
-                    className="hover:bg-zinc-800/40 transition-colors group text-zinc-200"
-                  >
-                    {/* Judul & Info */}
-                    <td className="p-4">
-                      <div className="flex items-start gap-3">
-                        {post.coverImage?.url ? (
-                          <img
-                            src={post.coverImage.url}
-                            alt=""
-                            className="w-12 h-8 sm:w-16 sm:h-10 object-cover rounded-none border border-zinc-700 flex-shrink-0 bg-zinc-800"
-                            onError={(e) => {
-                              e.currentTarget.onerror = null;
-                              e.currentTarget.src = '/placeholder-blog.svg';
-                            }}
-                          />
-                        ) : (
-                          <div className="w-12 h-8 sm:w-16 sm:h-10 bg-zinc-800 border border-zinc-700 flex-shrink-0 flex items-center justify-center text-zinc-500 font-mono text-[10px]">
-                            No img
-                          </div>
-                        )}
-                        <div className="min-w-0">
-                          <p className="font-bold text-white group-hover:text-semesta transition-colors line-clamp-1">
-                            {post.title}
-                          </p>
-                          <p className="font-mono text-[11px] text-zinc-500 truncate max-w-xs sm:max-w-md">
-                            /{post.slug}
-                          </p>
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableHeader>Artikel</TableHeader>
+              <TableHeader className="hidden md:table-cell">Kategori</TableHeader>
+              <TableHeader>Status</TableHeader>
+              <TableHeader className="text-center">Unggulan</TableHeader>
+              <TableHeader className="text-center">Views</TableHeader>
+              <TableHeader className="text-right">Aksi</TableHeader>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {displayedPosts.map((post) => {
+              const isItemLoading = actionLoadingId === post.id;
+              return (
+                <TableRow key={post.id} className="group">
+                  {/* Judul & Info */}
+                  <TableCell>
+                    <div className="flex items-start gap-3">
+                      {post.coverImage?.url ? (
+                        <img
+                          src={post.coverImage.url}
+                          alt=""
+                          className="w-12 h-8 sm:w-16 sm:h-10 object-cover rounded-none border border-zinc-700 flex-shrink-0 bg-zinc-800"
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = '/placeholder-blog.svg';
+                          }}
+                        />
+                      ) : (
+                        <div className="w-12 h-8 sm:w-16 sm:h-10 bg-zinc-800 border border-zinc-700 flex-shrink-0 flex items-center justify-center text-zinc-500 font-mono text-[10px]">
+                          No img
                         </div>
+                      )}
+                      <div className="min-w-0">
+                        <p className="font-bold text-white group-hover:text-semesta transition-colors line-clamp-1">
+                          {post.title}
+                        </p>
+                        <p className="font-mono text-[11px] text-zinc-500 truncate max-w-xs sm:max-w-md">
+                          /{post.slug}
+                        </p>
                       </div>
-                    </td>
+                    </div>
+                  </TableCell>
 
-                    {/* Kategori */}
-                    <td className="p-4 hidden md:table-cell">
-                      <span className="font-mono text-xs px-2 py-0.5 bg-zinc-800 text-zinc-300 border border-zinc-700 rounded-none">
-                        {post.category || 'Umum'}
-                      </span>
-                    </td>
+                  {/* Kategori */}
+                  <TableCell className="hidden md:table-cell">
+                    <Badge variant="neutral" size="sm">
+                      {post.category || 'Umum'}
+                    </Badge>
+                  </TableCell>
 
-                    {/* Status Toggle */}
-                    <td className="p-4">
-                      <button
-                        type="button"
-                        disabled={isItemLoading}
-                        onClick={() => handleToggleStatus(post)}
-                        className={`font-mono text-xs px-2.5 py-1 rounded-none border transition-colors inline-flex items-center gap-1.5 ${
-                          post.status === 'published'
-                            ? 'bg-emerald-950/40 text-emerald-400 border-emerald-800/60 hover:bg-emerald-900/60'
-                            : 'bg-zinc-800 text-zinc-400 border-zinc-700 hover:bg-zinc-700'
-                        }`}
-                        title="Klik untuk ubah status"
-                      >
-                        {post.status === 'published' ? (
-                          <>
-                            <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                            <span>Published</span>
-                          </>
-                        ) : (
-                          <>
-                            <Clock className="w-3 h-3 text-zinc-400" />
-                            <span>Draft</span>
-                          </>
-                        )}
-                      </button>
-                    </td>
+                  {/* Status Toggle */}
+                  <TableCell>
+                    <button
+                      type="button"
+                      disabled={isItemLoading}
+                      onClick={() => handleToggleStatus(post)}
+                      className="px-2.5 py-1 border border-zinc-800 bg-zinc-950 hover:border-zinc-600 rounded-none transition-colors cursor-pointer disabled:opacity-50"
+                      title="Klik untuk ubah status"
+                    >
+                      <StatusDot
+                        status={post.status === 'published' ? 'published' : 'draft'}
+                        label={post.status === 'published' ? 'Published' : 'Draft'}
+                      />
+                    </button>
+                  </TableCell>
 
-                    {/* Featured Toggle */}
-                    <td className="p-4 text-center">
-                      <button
-                        type="button"
-                        disabled={isItemLoading}
-                        onClick={() => handleToggleFeatured(post)}
-                        className={`p-1.5 rounded-none border transition-colors ${
-                          post.isFeatured
-                            ? 'bg-semesta text-white border-semesta'
-                            : 'bg-zinc-800 text-zinc-500 border-zinc-700 hover:text-zinc-300'
-                        }`}
-                        title={post.isFeatured ? 'Artikel Unggulan (Aktif)' : 'Bukan Unggulan'}
-                      >
+                  {/* Featured Toggle */}
+                  <TableCell className="text-center">
+                    <button
+                      type="button"
+                      disabled={isItemLoading}
+                      onClick={() => handleToggleFeatured(post)}
+                      className={`p-1.5 rounded-none border transition-colors cursor-pointer ${
+                        post.isFeatured
+                          ? 'bg-semesta text-white border-semesta'
+                          : 'bg-zinc-800 text-zinc-500 border-zinc-700 hover:text-zinc-300'
+                      }`}
+                      title={post.isFeatured ? 'Artikel Unggulan (Aktif)' : 'Bukan Unggulan'}
+                    >
+                      {isItemLoading ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
                         <Star className="w-3.5 h-3.5 fill-current" />
-                      </button>
-                    </td>
+                      )}
+                    </button>
+                  </TableCell>
 
-                    {/* Views Count */}
-                    <td className="p-4 text-center">
-                      <div className="inline-flex items-center gap-1.5 font-mono text-xs text-zinc-300 bg-zinc-800/60 border border-zinc-700/60 px-2 py-0.5 rounded-none">
-                        <Eye className="w-3.5 h-3.5 text-semesta" />
-                        <span className="font-bold text-white">{post.views || 0}</span>
-                      </div>
-                    </td>
+                  {/* Views Count */}
+                  <TableCell className="text-center">
+                    <Badge variant="neutral" size="sm" icon={<Eye className="w-3 h-3 text-semesta" />}>
+                      {post.views || 0}
+                    </Badge>
+                  </TableCell>
 
-                    {/* Actions */}
-                    <td className="p-4 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        {/* View live */}
-                        <button
-                          type="button"
-                          onClick={() => onNavigate('blog-detail', post.slug)}
-                          className="p-1.5 text-zinc-400 hover:text-white bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 rounded-none transition-colors"
-                          title="Lihat Halaman Publik"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                        </button>
-
-                        {/* Edit */}
-                        <button
-                          type="button"
-                          onClick={() => onNavigate('admin-blog-edit', post.slug)}
-                          className="p-1.5 text-semesta hover:text-white bg-zinc-800 hover:bg-semesta border border-zinc-700 rounded-none transition-colors"
-                          title="Edit Artikel"
-                        >
-                          <Edit className="w-3.5 h-3.5" />
-                        </button>
-
-                        {/* Delete */}
-                        <button
-                          type="button"
-                          disabled={isItemLoading}
-                          onClick={() => handleDelete(post)}
-                          className="p-1.5 text-red-400 hover:text-white bg-zinc-800 hover:bg-red-600 border border-zinc-700 rounded-none transition-colors disabled:opacity-50"
-                          title="Hapus Artikel"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                  {/* Actions */}
+                  <TableCell className="text-right">
+                    <div className="flex items-center justify-end gap-1.5">
+                      <IconButton
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => onNavigate('blog-detail', post.slug)}
+                        ariaLabel="Lihat Halaman Publik"
+                        title="Lihat Halaman Publik"
+                        className="border border-zinc-700 bg-zinc-800"
+                        icon={<Eye className="w-3.5 h-3.5" />}
+                      />
+                      <IconButton
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onNavigate('admin-blog-edit', post.slug)}
+                        ariaLabel="Edit Artikel"
+                        title="Edit Artikel"
+                        icon={<Edit className="w-3.5 h-3.5" />}
+                      />
+                      <IconButton
+                        variant="danger"
+                        size="sm"
+                        disabled={isItemLoading}
+                        onClick={() => setDeleteTarget(post)}
+                        ariaLabel="Hapus Artikel"
+                        title="Hapus Artikel"
+                        icon={<Trash2 className="w-3.5 h-3.5" />}
+                      />
+                    </div>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
       )}
+
+      {/* ConfirmDialog Hapus Artikel */}
+      <ConfirmDialog
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
+        loading={Boolean(deleteTarget && actionLoadingId === deleteTarget.id)}
+        title="Hapus Artikel Blog?"
+        description={`Apakah Anda yakin ingin menghapus artikel "${deleteTarget?.title || ''}"? Tindakan ini tidak dapat dibatalkan.`}
+        confirmLabel="Ya, Hapus Artikel"
+        cancelLabel="Batal"
+        variant="danger"
+      />
     </AdminLayout>
   );
 }

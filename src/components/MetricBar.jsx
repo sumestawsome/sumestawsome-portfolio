@@ -1,4 +1,5 @@
 import { Palette, Globe, Layers, Sparkles } from 'lucide-react';
+import { Card, CardContent, Heading, Text } from '@/components/ui';
 
 export default function MetricBar() {
   const metrics = [
@@ -29,33 +30,33 @@ export default function MetricBar() {
   ];
 
   return (
-    <section className="relative z-20 bg-slate-50 border-y border-slate-200 py-8 shadow-sm">
+    <section className="relative z-20 bg-slate-50 border-y border-zinc-200 py-8 shadow-none">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {metrics.map((item, index) => {
             const Icon = item.icon;
             return (
-              <div
+              <Card
                 key={index}
-                className="border border-slate-200 bg-white p-5 flex flex-col justify-between hover:border-slate-300 transition-colors"
+                className="hover:border-zinc-300 transition-colors flex flex-col justify-between"
               >
-                <div>
+                <CardContent>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="p-2 bg-semesta/10 text-semesta border border-semesta/20">
+                    <span className="p-2 bg-semesta/10 text-semesta border border-semesta/20 rounded-none">
                       <Icon className="w-5 h-5" />
                     </span>
-                    <span className="font-mono text-[11px] text-slate-400 uppercase tracking-widest">
+                    <span className="font-mono text-[11px] text-zinc-400 uppercase tracking-widest">
                       {item.label}
                     </span>
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900 tracking-tight mb-2">
+                  <Heading as="h3" className="text-lg mb-2">
                     {item.title}
-                  </h3>
-                  <p className="text-sm text-slate-600 leading-relaxed font-normal">
+                  </Heading>
+                  <Text variant="muted" className="text-sm">
                     {item.desc}
-                  </p>
-                </div>
-              </div>
+                  </Text>
+                </CardContent>
+              </Card>
             );
           })}
         </div>
