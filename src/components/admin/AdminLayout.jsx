@@ -1,11 +1,10 @@
 import { useAuth } from '../../context/AuthContext';
-import { LogOut, Plus, FileText, ExternalLink, ShieldCheck, FolderGit2, Users } from 'lucide-react';
+import { LogOut, FileText, ExternalLink, ShieldCheck, FolderGit2, Users, Palette } from 'lucide-react';
 
 export default function AdminLayout({
   children,
   currentAdminView = 'blog-list',
   onNavigate = () => {},
-  title = 'Admin Panel',
 }) {
   const { user, logout } = useAuth();
 
@@ -87,6 +86,21 @@ export default function AdminLayout({
               >
                 <Users className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Penulis</span>
+              </button>
+
+              {/* Menu UI Kit / Design System */}
+              <button
+                type="button"
+                onClick={() => onNavigate('admin-design-system')}
+                className={`px-2.5 sm:px-3 py-1.5 transition-colors border rounded-none flex items-center gap-1.5 ${
+                  currentAdminView === 'design-system' || currentAdminView === 'admin-design-system'
+                    ? 'bg-semesta text-white border-semesta font-bold'
+                    : 'text-zinc-300 border-zinc-800 hover:border-zinc-700 hover:text-white bg-zinc-900'
+                }`}
+                title="Katalog Design System Sumestawsome"
+              >
+                <Palette className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">UI Kit</span>
               </button>
 
               <button

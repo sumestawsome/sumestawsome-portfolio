@@ -17,6 +17,7 @@ import AdminBlogEditor from './pages/admin/AdminBlogEditor';
 import AdminKaryaList from './pages/admin/AdminKaryaList';
 import AdminKaryaEditor from './pages/admin/AdminKaryaEditor';
 import AdminAuthors from './pages/admin/AdminAuthors';
+import AdminDesignSystem from './pages/admin/AdminDesignSystem';
 import AdminRouteGuard from './components/admin/AdminRouteGuard';
 import OtonanTool from './pages/tools/OtonanTool';
 
@@ -36,6 +37,7 @@ export default function App() {
       if (path.startsWith('/admin/karya/edit/')) return 'admin-karya-edit';
       if (path === '/admin/karya') return 'admin-karya';
       if (path === '/admin/authors') return 'admin-authors';
+      if (path === '/admin/design-system') return 'admin-design-system';
       if (path === '/admin/blog/create') return 'admin-blog-create';
       if (path.startsWith('/admin/blog/edit/')) return 'admin-blog-edit';
       if (path === '/admin/blog' || path === '/admin' || path === '/admin/') return 'admin-blog';
@@ -89,6 +91,8 @@ export default function App() {
       window.history.pushState(null, '', '/admin/blog');
     } else if (view === 'admin-authors') {
       window.history.pushState(null, '', '/admin/authors');
+    } else if (view === 'admin-design-system') {
+      window.history.pushState(null, '', '/admin/design-system');
     } else if (view === 'admin-blog-create') {
       window.history.pushState(null, '', '/admin/blog/create');
     } else if (view === 'admin-blog-edit') {
@@ -136,6 +140,8 @@ export default function App() {
         setCurrentView('admin-karya');
       } else if (path === '/admin/authors') {
         setCurrentView('admin-authors');
+      } else if (path === '/admin/design-system') {
+        setCurrentView('admin-design-system');
       } else if (path === '/admin/blog/create') {
         setCurrentView('admin-blog-create');
       } else if (path.startsWith('/admin/blog/edit/')) {
@@ -171,6 +177,8 @@ export default function App() {
       <AdminRouteGuard onNavigate={navigateTo}>
         {currentView === 'admin-authors' ? (
           <AdminAuthors onNavigate={navigateTo} />
+        ) : currentView === 'admin-design-system' ? (
+          <AdminDesignSystem onNavigate={navigateTo} />
         ) : currentView === 'admin-blog-create' ? (
           <AdminBlogEditor onNavigate={navigateTo} />
         ) : currentView === 'admin-blog-edit' ? (
