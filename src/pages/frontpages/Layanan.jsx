@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import layananData from '../../data/layanan.json';
 import PageHeader from '../../components/PageHeader';
+import { updateMetaTags } from '../../utils/seo';
 import {
   Badge,
   Button,
@@ -196,6 +197,17 @@ const DEADLINE_OPTIONS = [
 ];
 
 export default function Layanan({ onNavigate }) {
+  useEffect(() => {
+    return updateMetaTags({
+      title: 'Layanan & Estimasi Tarif Web & Desain | Sumestawsome',
+      description:
+        'Pilihan paket layanan dan estimasi tarif pembuatan website frontend, desain grafis, dan video motion oleh Agus Sumerta dengan proses pengerjaan terukur.',
+      canonical: 'https://sumestawsome.xyz/layanan',
+      ogType: 'website',
+      robots: 'index, follow',
+    });
+  }, []);
+
   const toast = useToast();
   const [viewMode, setViewMode] = useState('paket');
   const [selectedPillar, setSelectedPillar] = useState('Semua');

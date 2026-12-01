@@ -11,6 +11,7 @@ export function updateMetaTags({
   ogImage,
   ogType = 'article',
   keywords = null,
+  robots = 'index, follow',
   jsonLd = null,
 }) {
   if (typeof document === 'undefined') return () => {};
@@ -46,9 +47,12 @@ export function updateMetaTags({
     el.setAttribute('href', href);
   };
 
-  // Selalu pasang identitas situs & Twitter Card summary_large_image
+  // Selalu pasang identitas situs, robots, & Twitter Card summary_large_image
   setMeta('og:site_name', 'Sumestawsome', true);
   setMeta('twitter:card', 'summary_large_image');
+  if (robots) {
+    setMeta('robots', robots);
+  }
 
   if (description) {
     setMeta('description', description);

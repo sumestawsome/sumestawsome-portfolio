@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { updateMetaTags } from '../../utils/seo';
 import { Shield, Lock, Mail, ArrowRight } from 'lucide-react';
 import {
   Alert,
@@ -21,6 +22,13 @@ export default function AdminLogin({ onNavigate = () => {} }) {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+
+  useEffect(() => {
+    return updateMetaTags({
+      title: 'CMS Admin | Sumestawsome',
+      robots: 'noindex, nofollow',
+    });
+  }, []);
 
   // Jika sudah terautentikasi, otomatis redirect ke dashboard blog
   useEffect(() => {

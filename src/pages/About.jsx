@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import {
   ArrowLeft,
   Award,
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 import aboutProfile from '../assets/about-profile.png';
 import PageHeader from '../components/PageHeader';
+import { updateMetaTags } from '../utils/seo';
 import { Badge, Button, Card, Heading, Text } from '@/components/ui';
 
 function UserIcon({ className = 'w-3.5 h-3.5' }) {
@@ -36,6 +38,17 @@ function UserIcon({ className = 'w-3.5 h-3.5' }) {
 }
 
 export default function About({ onNavigate }) {
+  useEffect(() => {
+    return updateMetaTags({
+      title: 'Tentang Agus Sumerta | Profil & Perjalanan Kreatif - Sumestawsome',
+      description:
+        'Mengenal lebih dekat Agus Sumerta, web developer dan creative designer di balik Sumestawsome yang menggabungkan logika kode dengan estetika visual.',
+      canonical: 'https://sumestawsome.xyz/about',
+      ogType: 'profile',
+      robots: 'index, follow',
+    });
+  }, []);
+
   const waUrl =
     'https://wa.me/6285119459703?text=Halo%20Mas%20Agus,%20saya%20tertarik%20untuk%20konsultasi%20proyek';
 

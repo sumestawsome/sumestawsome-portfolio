@@ -1,6 +1,8 @@
+import { useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { LogOut, FileText, ExternalLink, ShieldCheck, FolderGit2, Users, Palette } from 'lucide-react';
 import { Badge, IconButton, SurfaceProvider } from '@/components/ui';
+import { updateMetaTags } from '../../utils/seo';
 
 export default function AdminLayout({
   children,
@@ -8,6 +10,13 @@ export default function AdminLayout({
   onNavigate = () => { },
 }) {
   const { user, logout } = useAuth();
+
+  useEffect(() => {
+    return updateMetaTags({
+      title: 'CMS Admin | Sumestawsome',
+      robots: 'noindex, nofollow',
+    });
+  }, []);
 
   const handleLogout = async () => {
     try {
@@ -53,11 +62,10 @@ export default function AdminLayout({
                 <button
                   type="button"
                   onClick={() => onNavigate('admin-karya')}
-                  className={`px-2.5 sm:px-3 py-1.5 transition-colors border rounded-none flex items-center gap-1.5 cursor-pointer ${
-                    currentAdminView.startsWith('karya')
-                      ? 'bg-semesta text-white border-semesta font-bold'
-                      : 'text-zinc-300 border-zinc-800 hover:border-zinc-700 hover:text-white bg-zinc-900'
-                  }`}
+                  className={`px-2.5 sm:px-3 py-1.5 transition-colors border rounded-none flex items-center gap-1.5 cursor-pointer ${currentAdminView.startsWith('karya')
+                    ? 'bg-semesta text-white border-semesta font-bold'
+                    : 'text-zinc-300 border-zinc-800 hover:border-zinc-700 hover:text-white bg-zinc-900'
+                    }`}
                   title="Kelola Portofolio Karya"
                 >
                   <FolderGit2 className="w-3.5 h-3.5" />
@@ -68,11 +76,10 @@ export default function AdminLayout({
                 <button
                   type="button"
                   onClick={() => onNavigate('admin-blog')}
-                  className={`px-2.5 sm:px-3 py-1.5 transition-colors border rounded-none flex items-center gap-1.5 cursor-pointer ${
-                    currentAdminView.startsWith('blog')
-                      ? 'bg-semesta text-white border-semesta font-bold'
-                      : 'text-zinc-300 border-zinc-800 hover:border-zinc-700 hover:text-white bg-zinc-900'
-                  }`}
+                  className={`px-2.5 sm:px-3 py-1.5 transition-colors border rounded-none flex items-center gap-1.5 cursor-pointer ${currentAdminView.startsWith('blog')
+                    ? 'bg-semesta text-white border-semesta font-bold'
+                    : 'text-zinc-300 border-zinc-800 hover:border-zinc-700 hover:text-white bg-zinc-900'
+                    }`}
                   title="Kelola Artikel Blog"
                 >
                   <FileText className="w-3.5 h-3.5" />
@@ -83,11 +90,10 @@ export default function AdminLayout({
                 <button
                   type="button"
                   onClick={() => onNavigate('admin-authors')}
-                  className={`px-2.5 sm:px-3 py-1.5 transition-colors border rounded-none flex items-center gap-1.5 cursor-pointer ${
-                    currentAdminView.startsWith('author')
-                      ? 'bg-semesta text-white border-semesta font-bold'
-                      : 'text-zinc-300 border-zinc-800 hover:border-zinc-700 hover:text-white bg-zinc-900'
-                  }`}
+                  className={`px-2.5 sm:px-3 py-1.5 transition-colors border rounded-none flex items-center gap-1.5 cursor-pointer ${currentAdminView.startsWith('author')
+                    ? 'bg-semesta text-white border-semesta font-bold'
+                    : 'text-zinc-300 border-zinc-800 hover:border-zinc-700 hover:text-white bg-zinc-900'
+                    }`}
                   title="Kelola Profil Penulis"
                 >
                   <Users className="w-3.5 h-3.5" />
@@ -98,11 +104,10 @@ export default function AdminLayout({
                 <button
                   type="button"
                   onClick={() => onNavigate('admin-design-system')}
-                  className={`px-2.5 sm:px-3 py-1.5 transition-colors border rounded-none flex items-center gap-1.5 cursor-pointer ${
-                    currentAdminView === 'design-system' || currentAdminView === 'admin-design-system'
-                      ? 'bg-semesta text-white border-semesta font-bold'
-                      : 'text-zinc-300 border-zinc-800 hover:border-zinc-700 hover:text-white bg-zinc-900'
-                  }`}
+                  className={`px-2.5 sm:px-3 py-1.5 transition-colors border rounded-none flex items-center gap-1.5 cursor-pointer ${currentAdminView === 'design-system' || currentAdminView === 'admin-design-system'
+                    ? 'bg-semesta text-white border-semesta font-bold'
+                    : 'text-zinc-300 border-zinc-800 hover:border-zinc-700 hover:text-white bg-zinc-900'
+                    }`}
                   title="Katalog Design System Sumestawsome"
                 >
                   <Palette className="w-3.5 h-3.5" />
