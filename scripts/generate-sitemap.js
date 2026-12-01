@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import process from 'node:process';
 import { initializeApp } from 'firebase/app';
 import { getFirestore, collection, getDocs, query, where } from 'firebase/firestore';
 
@@ -187,8 +188,10 @@ async function generateSitemap() {
     );
   }
 
-  // Gabungkan rute statis kanonikal dan artikel dinamis
-  const allRoutes = [...STATIC_ROUTES, ...dynamicBlogRoutes];
+  // Gabungkan rute statis kanonikal dan artikel dinamis, pastikan tidak ada rute /admin
+  const allRoutes = [...STATIC_ROUTES, ...dynamicBlogRoutes].filter(
+    (route) => !route.loc.includes('/admin')
+  );
 
   const xmlContent = buildXml(allRoutes);
   const targetPath = path.resolve(process.cwd(), 'public', 'sitemap.xml');

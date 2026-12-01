@@ -1,6 +1,70 @@
 const DEFAULT_OG_IMAGE =
   'https://firebasestorage.googleapis.com/v0/b/sumestawsome-blog.appspot.com/o/covers%2Fdeploy-vercel-guide.webp?alt=media';
 
+export const SOCIAL_SAME_AS = [
+  'https://github.com/sumestawsome',
+  'https://www.linkedin.com/in/putu-agus-sumerta-yasa',
+  'https://www.instagram.com/agus_sumesta/',
+];
+
+export const HOME_STRUCTURED_DATA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      name: 'Agus Sumerta',
+      alternateName: 'Sumestawsome',
+      url: 'https://sumestawsome.xyz',
+      jobTitle: 'Web Developer & Creative Designer',
+      sameAs: SOCIAL_SAME_AS,
+    },
+    {
+      '@type': 'ProfessionalService',
+      name: 'Sumestawsome',
+      alternateName: 'Agus Sumerta',
+      url: 'https://sumestawsome.xyz',
+      founder: {
+        '@type': 'Person',
+        name: 'Agus Sumerta',
+      },
+      areaServed: 'Indonesia',
+      serviceType: [
+        'Web Development',
+        'Graphic Design',
+        'Motion Graphics',
+        'UI/UX Design',
+      ],
+    },
+  ],
+};
+
+/**
+ * Menyuntikkan atau memperbarui skrip JSON-LD di <head> secara idempoten.
+ */
+export function setJsonLdSchema(id, schemaObject) {
+  if (typeof document === 'undefined' || !id || !schemaObject) return () => {};
+
+  let scriptEl = document.getElementById(id);
+  if (!scriptEl) {
+    scriptEl = document.createElement('script');
+    scriptEl.id = id;
+    scriptEl.type = 'application/ld+json';
+    document.head.appendChild(scriptEl);
+  }
+  scriptEl.textContent = JSON.stringify(schemaObject);
+
+  return () => removeJsonLdSchema(id);
+}
+
+/**
+ * Menghapus skrip JSON-LD berdasarkan id dari <head>.
+ */
+export function removeJsonLdSchema(id) {
+  if (typeof document === 'undefined' || !id) return;
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
 /**
  * Utility untuk mengelola metadata head secara dinamis (SEO & OpenGraph).
  */
@@ -88,23 +152,15 @@ export function updateMetaTags({
   }
 
   // Schema JSON-LD
-  let scriptEl = document.getElementById('dynamic-seo-schema');
   if (jsonLd) {
-    if (!scriptEl) {
-      scriptEl = document.createElement('script');
-      scriptEl.id = 'dynamic-seo-schema';
-      scriptEl.type = 'application/ld+json';
-      document.head.appendChild(scriptEl);
-    }
-    scriptEl.textContent = JSON.stringify(jsonLd);
-  } else if (scriptEl) {
-    scriptEl.remove();
+    setJsonLdSchema('dynamic-seo-schema', jsonLd);
+  } else {
+    removeJsonLdSchema('dynamic-seo-schema');
   }
 
   // Cleanup handler
   return () => {
     document.title = prevTitle;
-    const activeScript = document.getElementById('dynamic-seo-schema');
-    if (activeScript) activeScript.remove();
+    removeJsonLdSchema('dynamic-seo-schema');
   };
 }

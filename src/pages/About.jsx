@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import aboutProfile from '../assets/about-profile.png';
 import PageHeader from '../components/PageHeader';
-import { updateMetaTags } from '../utils/seo';
+import { SOCIAL_SAME_AS, setJsonLdSchema, updateMetaTags } from '../utils/seo';
 import { Badge, Button, Card, Heading, Text } from '@/components/ui';
 
 function UserIcon({ className = 'w-3.5 h-3.5' }) {
@@ -39,7 +39,7 @@ function UserIcon({ className = 'w-3.5 h-3.5' }) {
 
 export default function About({ onNavigate }) {
   useEffect(() => {
-    return updateMetaTags({
+    const cleanupMeta = updateMetaTags({
       title: 'Tentang Agus Sumerta | Profil & Perjalanan Kreatif - Sumestawsome',
       description:
         'Mengenal lebih dekat Agus Sumerta, web developer dan creative designer di balik Sumestawsome yang menggabungkan logika kode dengan estetika visual.',
@@ -47,6 +47,26 @@ export default function About({ onNavigate }) {
       ogType: 'profile',
       robots: 'index, follow',
     });
+
+    const cleanupSchema = setJsonLdSchema('sumestawsome-about-schema', {
+      '@context': 'https://schema.org',
+      '@type': 'ProfilePage',
+      mainEntity: {
+        '@type': 'Person',
+        name: 'Agus Sumerta',
+        alternateName: 'Sumestawsome',
+        url: 'https://sumestawsome.xyz/about',
+        jobTitle: 'Web Developer & Creative Designer',
+        description:
+          'Web developer dan creative designer di balik Sumestawsome yang memadukan logika rekayasa web frontend dengan estetika desain visual.',
+        sameAs: SOCIAL_SAME_AS,
+      },
+    });
+
+    return () => {
+      cleanupMeta();
+      cleanupSchema();
+    };
   }, []);
 
   const waUrl =

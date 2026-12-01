@@ -20,7 +20,12 @@ import AdminAuthors from './pages/admin/AdminAuthors';
 import AdminDesignSystem from './pages/admin/AdminDesignSystem';
 import AdminRouteGuard from './components/admin/AdminRouteGuard';
 import OtonanTool from './pages/tools/OtonanTool';
-import { updateMetaTags } from './utils/seo';
+import {
+  HOME_STRUCTURED_DATA,
+  removeJsonLdSchema,
+  setJsonLdSchema,
+  updateMetaTags,
+} from './utils/seo';
 
 export default function App() {
   const [currentView, setCurrentView] = useState(() => {
@@ -111,10 +116,15 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [currentView, currentSlug]);
 
-  // Metadata SEO dinamis untuk halaman Beranda (/)
+  // Metadata SEO & Structured Data dinamis untuk halaman Beranda (/)
   useEffect(() => {
-    if (currentView !== 'home') return undefined;
-    return updateMetaTags({
+    if (currentView !== 'home') {
+      removeJsonLdSchema('sumestawsome-home-schema');
+      return undefined;
+    }
+
+    const cleanupSchema = setJsonLdSchema('sumestawsome-home-schema', HOME_STRUCTURED_DATA);
+    const cleanupMeta = updateMetaTags({
       title: 'Agus Sumerta | Web Developer & Creative Designer - Sumestawsome',
       description:
         'Jasa pembuatan website, desain grafis, dan motion graphics oleh Agus Sumerta (Sumestawsome). Solusi digital siap pakai dengan alur konsultasi santai dan transparan.',
@@ -124,6 +134,11 @@ export default function App() {
       ogType: 'website',
       robots: 'index, follow',
     });
+
+    return () => {
+      cleanupMeta();
+      cleanupSchema();
+    };
   }, [currentView]);
 
   useEffect(() => {
